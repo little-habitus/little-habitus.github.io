@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>리틀하비투스 학습 리포트</title>
+<meta name="description" content="우리 아이의 한 달 공부와 선생님 피드백을 확인해 보세요">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="리틀하비투스">
+<meta property="og:title" content="리틀하비투스 학습 리포트가 도착했어요">
+<meta property="og:description" content="우리 아이의 한 달 공부와 선생님 피드백을 확인해 보세요">
+<meta property="og:image" content="https://little-habitus.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://little-habitus.github.io/r">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#eaf3ff;color:#1d2433;font-family:system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;text-align:center}
+.b{font-size:13px;letter-spacing:3px;color:#4a5a73;font-weight:700}
+h1{font-size:28px;margin:8px 0 6px}
+p{color:#4a5a73;margin:0;font-size:15px;line-height:1.6}
+a{display:inline-block;margin-top:18px;background:#1f5fae;color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<div class="b">LITTLE HABITUS</div>
+<h1>학습 리포트</h1>
+<p id="msg">리포트를 여는 중이에요…</p>
+<a id="go" href="#" hidden>리포트 열기</a>
+</main>
+<script>
+(function(){
+  var APP='https://script.google.com/macros/s/AKfycby43X8MRPdbTlxjW6vl4smzuEKZUbxV5mI0ahgTHJZobXR2Z9jfI3bE_VkNk-me-JJc_A/exec';
+  // 아이별 열쇠는 주소의 # 뒤에 있어요. # 뒤는 이 서버로 전송되지 않아 열쇠가 기록에 남지 않습니다.
+  var key=(location.hash||'').replace(/^#/,'').trim();
+  if(!key){var q=location.search.match(/[?&]k(?:ey)?=([^&]+)/);if(q)key=decodeURIComponent(q[1]);}
+  if(!/^[A-Za-z0-9_-]{8,256}$/.test(key)){document.getElementById('msg').textContent='학원에서 받은 링크로 들어와 주세요.';return;}
+  var url=APP+'?key='+encodeURIComponent(key);
+  var go=document.getElementById('go');go.href=url;
+  setTimeout(function(){go.hidden=false;document.getElementById('msg').textContent='자동으로 열리지 않으면 아래 버튼을 눌러 주세요.';},2500);
+  location.replace(url);
+})();
+</script>
+</body>
+</html>
