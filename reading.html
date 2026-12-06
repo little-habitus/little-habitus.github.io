@@ -64,6 +64,8 @@ button,input,textarea{font:inherit;color:inherit}
 .last b{font-family:"Nanum Pen Script",cursive;color:var(--pen);font-size:28px;font-weight:normal}
 .focus.bad{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fbtn2{display:grid;grid-template-columns:3fr 1fr;gap:8px}.fbtn2 .btn{min-height:72px;font-size:24px}
+#fNext{font-size:17px;min-height:1.4em}
 .fbtn{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
 .fbtn .btn{min-height:58px;font-size:18px}
 @media(max-width:520px){.fbtn{grid-template-columns:1fr 1fr}.fbtn .okb{grid-column:1/-1}}
@@ -133,9 +135,9 @@ textarea.memo{width:100%;min-height:70px;border:1.5px solid var(--line);border-r
     </div>
     <div class="row" style="gap:14px 24px">
       <div class="row"><span class="small">끊어 읽기</span><div class="seg"><label><input type="radio" name="unit" value="word" checked>어절</label><label><input type="radio" name="unit" value="meaning">의미 단위</label></div></div>
-      <label class="chk"><input type="checkbox" id="optRec" checked>녹음하기</label>
-      <label class="chk"><input type="checkbox" id="optAuto" checked>마이크 자동 판정</label>
+      <div class="row"><span class="small">읽는 방식</span><div class="seg"><label><input type="radio" name="way" value="teacher" checked>선생님 앞에서</label><label><input type="radio" name="way" value="alone">혼자 읽기 (녹음)</label></div></div>
     </div>
+    <p class="small" id="wayNote" style="margin:0"></p>
     <div class="note" id="envNote" hidden></div>
     <div class="row"><button class="go" id="go"><i></i><span>읽기 시작</span></button><span class="small" id="state" aria-live="polite"></span></div>
   </div>
@@ -147,7 +149,9 @@ textarea.memo{width:100%;min-height:70px;border:1.5px solid var(--line);border-r
       <div class="lbl"><span id="fPos"></span><span><span class="rec-dot" id="recDot" hidden>녹음 중</span> <span id="srState"></span></span></div>
       <div class="unit" id="fUnit"></div>
       <div class="last" id="fLast"></div>
-      <div class="fbtn">
+      <div class="small" id="fNext"></div>
+      <div class="fbtn2" id="aloneBtns" hidden><button class="btn dark" id="bNext">다음 ▶</button><button class="btn" id="bPrev">◀ 이전</button></div>
+      <div class="fbtn" id="teachBtns">
         <button class="btn okb" id="bOk">맞게 읽었어요 ⏎</button>
         <button class="btn nob" id="bNo">틀렸어요 (X)</button>
         <button class="btn" id="bSkip">건너뛰기</button>
@@ -219,7 +223,7 @@ const SAMPLES=[
 ];
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const canRec=!!(navigator.mediaDevices&&window.MediaRecorder);
-const S=Object.assign({unit:'word',rec:true,auto:true},ls.get('lhr-set',{}));
+const S=Object.assign({unit:'word',way:'teacher'},ls.get('lhr-set',{}));
 
 /* ---------- 저장소 (IndexedDB) ---------- */
 let dbp=null;
@@ -265,7 +269,7 @@ function renderSheet(){
   if(s){
     s.units.forEach((u,ui)=>{
       const r=s.res[ui];let c;
-      if(r.how){c=r.how==='skip'?'miss':r.wrong.length?'retry':'ok'}else c=run?(ui===run.cur?'cur':'pend'):'todo';
+      if(r.how){c=r.how==='next'?'':r.how==='skip'?'miss':r.wrong.length?'retry':'ok'}else c=run?(ui===run.cur?'cur':'pend'):'todo';
       u.ws.forEach(i=>{if(words[i].chars.length||c==='cur')st[i]=c});
       if(c==='retry')nt[u.ws[0]]=(r.wrong.length+1)+'번';
     });
@@ -276,7 +280,7 @@ function renderSheet(){
     h+='<span class="w '+st[i]+'">'+(nt[i]?'<span class="n">'+esc(nt[i])+'</span>':'')+esc(w.t)+'</span> ';
   });
   $('sheet').innerHTML=h+'</p>';
-  $('score').textContent=view?view.score+'점':'';
+  $('score').textContent=view&&view.score!=null?view.score+'점':'';
   const c=document.querySelector('.w.cur');
   if(c){const r=c.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)c.scrollIntoView({block:'center',behavior:'smooth'})}
 }
@@ -364,6 +368,17 @@ function showFocus(){
   $('fPos').textContent=(run.cur+1)+' / '+run.units.length+' 마디';
   $('fUnit').textContent=u.text;
   const r=run.res[run.cur],w=r.wrong[r.wrong.length-1];
+  const alone=run.way==='alone';
+  $('aloneBtns').hidden=!alone;$('teachBtns').hidden=alone;
+  if(alone){
+    const nx=run.units[run.cur+1];
+    $('fNext').textContent=nx?'다음: '+nx.text:'마지막 마디예요.';
+    $('bNext').textContent=nx?'다음 ▶':'다 읽었어요 ✓';
+    $('bPrev').disabled=run.cur===0;
+    $('fLast').innerHTML='<span class="small">소리 내어 읽고 나서 "다음"을 눌러요.</span>';
+    return;
+  }
+  $('fNext').textContent='';
   $('fLast').innerHTML=w?'다시 읽어 볼까요? 방금 들린 말: <b>'+esc(w.txt)+'</b> <span class="small">('+(r.wrong.length+1)+'번째 도전)</span>':'<span class="small">이 부분을 소리 내어 읽어 주세요.</span>';
 }
 
@@ -374,14 +389,14 @@ $('go').addEventListener('click',async()=>{
   if(!units.length){$('state').textContent='먼저 대본을 넣어 주세요.';return}
   $('state').textContent='';$('go').disabled=true;
   let recOn=false;
-  if(S.rec&&canRec){
+  if(S.way==='alone'&&canRec){
     try{await startRecording();recOn=true}catch(e){$('state').textContent='녹음을 시작하지 못했어요 ('+e.name+'). 녹음 없이 진행해요.'}
   }
-  run={units:units.slice(),cur:0,res:units.map(()=>({wrong:[],how:null,t0:0,t1:0})),consumed:0,started:Date.now(),recOn};
+  run={units:units.slice(),cur:0,res:units.map(()=>({wrong:[],how:null,t0:0,t1:0})),consumed:0,started:Date.now(),recOn,way:S.way};
   view=null;
   $('prepSec').hidden=true;$('runSec').hidden=false;$('resultSec').hidden=true;$('recDot').hidden=!recOn;
   showFocus();renderSheet();$('go').disabled=false;
-  srFails=0;srGot=false;srWanted=S.auto&&!!SR;startSR();
+  srFails=0;srGot=false;srWanted=S.way==='teacher'&&!!SR;startSR();
   clearTimeout(srWatch);
   if(srWanted&&recOn)srWatch=setTimeout(()=>{if(run&&!srGot){$('srState').textContent='자동 판정이 반응하지 않아요 — 버튼으로 판정해 주세요';ls.set('lhr-conflict',true)}},12000);
   window.scrollTo({top:0,behavior:'smooth'});
@@ -392,12 +407,12 @@ async function finish(){
   const blob=await stopRecording();recT0=0;
   const done=r.res.slice(0,r.cur);
   const first=done.filter(x=>x.how!=='skip'&&!x.wrong.length).length;
-  r.score=r.units.length?Math.round(first/r.units.length*100):0;
+  r.score=r.way==='alone'?null:r.units.length?Math.round(first/r.units.length*100):0;
   r.cnt={first,retry:done.filter(x=>x.how!=='skip'&&x.wrong.length).length,skip:done.filter(x=>x.how==='skip').length+(r.units.length-r.cur),secs:Math.round((Date.now()-r.started)/1000)};
   r.blob=blob;
   view=r;
   $('runSec').hidden=true;$('prepSec').hidden=false;$('resultSec').hidden=false;
-  $('saveAudio').hidden=!blob;$('saveMsg').textContent=blob?'녹음 크기 약 '+Math.max(1,Math.round(blob.size/1024))+'KB':'';
+  $('saveAudio').hidden=!blob;$('saveLite').hidden=r.way==='alone'&&!!blob;$('saveLite').textContent=r.way==='alone'?'결과만 저장':'결과 저장';$('saveMsg').textContent=blob?'녹음 크기 약 '+Math.max(1,Math.round(blob.size/1024))+'KB':'';
   ['saveAudio','saveLite','discard'].forEach(id=>$(id).disabled=false);
   renderSheet();drawResults();
   $('resultSec').scrollIntoView({behavior:'smooth',block:'start'});
@@ -406,8 +421,11 @@ $('bOk').addEventListener('click',()=>{if(run){consumeAll();advance(run.res[run.
 $('bNo').addEventListener('click',()=>{if(run){consumeAll();wrongTry('')}});
 $('bSkip').addEventListener('click',()=>{if(run){consumeAll();advance('skip')}});
 $('bEnd').addEventListener('click',()=>finish());
+$('bNext').addEventListener('click',()=>{if(run)advance('next')});
+$('bPrev').addEventListener('click',()=>{if(!run||run.cur===0)return;run.cur--;const r=run.res[run.cur];r.how=null;r.t0=tRec();showFocus();renderSheet()});
 document.addEventListener('keydown',e=>{
   if(!run||e.isComposing||e.repeat||e.target.closest('textarea,input[type=text]'))return;
+  if(run.way==='alone'){if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();$('bNext').click()}return}
   if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('bOk').click()}
   else if(e.key==='x'||e.key==='X'||e.key==='ㅌ'){e.preventDefault();$('bNo').click()}
 },true);
@@ -416,6 +434,10 @@ const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function tilesHtml(c){return '<div class="tile"><b>'+c.first+'</b><span>한 번에 성공</span></div><div class="tile r"><b>'+c.retry+'</b><span>다시 읽어 성공</span></div><div class="tile r"><b>'+c.skip+'</b><span>건너뜀·못 읽음</span></div><div class="tile"><b>'+fmt(c.secs)+'</b><span>걸린 시간</span></div>'}
 function drawResults(){
   const v=view;
+  if(v.way==='alone'){
+    $('results').innerHTML='<div class="tiles"><div class="tile"><b>'+v.cur+' / '+v.units.length+'</b><span>읽은 마디</span></div><div class="tile"><b>'+fmt(v.cnt.secs)+'</b><span>걸린 시간</span></div></div><div class="box" style="margin-top:12px">'+(v.blob?'녹음과 함께 저장하면 선생님이 "2차 확인" 탭에서 마디별로 들으며 맞음/틀림을 매길 수 있어요.':'녹음이 되지 않았어요. 마이크 허용을 확인해 주세요.')+'</div>';
+    return;
+  }
   const rt=v.units.map((u,i)=>({u,r:v.res[i]})).filter(x=>x.r.wrong.length);
   $('results').innerHTML='<div class="tiles">'+tilesHtml(v.cnt)+'</div><div class="box" style="margin-top:12px"><h3>다시 읽은 마디</h3>'+(rt.length?'<ul>'+rt.map(x=>'<li><b>'+esc(x.u.text)+'</b> — '+x.r.wrong.map(w=>'<span class="pen">'+esc(w.txt)+'</span>').join(' → ')+' → '+(x.r.how==='skip'?'건너뜀':(x.r.wrong.length+1)+'번째에 성공')+'</li>').join('')+'</ul>':'<span class="small">없어요. 모두 한 번에 읽었어요.</span>')+'</div>';
 }
@@ -427,7 +449,7 @@ async function save(withAudio){
   const v=view;
   const rec={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),date:new Date().toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}),ts:Date.now(),who:$('who').value.trim()||'이름 없음',ttl:$('ttl').value.trim()||'제목 없음',
     score:v.score,cnt:v.cnt,units:v.units.map((u,i)=>({text:u.text,how:v.res[i].how,wrong:v.res[i].wrong,t0:v.res[i].t0,t1:v.res[i].t1,fix:null})),
-    audio:withAudio?v.blob:null,size:withAudio&&v.blob?v.blob.size:0,reviewed:!withAudio,memo:''};
+    way:v.way||'teacher',audio:withAudio?v.blob:null,size:withAudio&&v.blob?v.blob.size:0,reviewed:!withAudio,memo:''};
   try{
     await dbPut(rec);
     if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
@@ -458,7 +480,7 @@ async function drawList(){
   all.sort((a,b)=>b.ts-a.ts);
   const flt=document.querySelector('input[name=flt]:checked').value;
   const list=flt==='todo'?all.filter(r=>!r.reviewed):all;
-  $('items').innerHTML=list.length?list.map(r=>'<button class="item" data-id="'+esc(r.id)+'"><span><b>'+esc(r.who)+'</b> · '+esc(r.ttl)+'<br><span class="small">'+esc(r.date)+' · '+esc(r.score)+'점 · 다시 읽음 '+esc(r.cnt.retry)+' · 건너뜀 '+esc(r.cnt.skip)+(r.audio?' · 녹음 '+Math.max(1,Math.round(r.size/1024))+'KB':' · 녹음 없음')+'</span></span><span class="st '+(r.reviewed?'done':'todo')+'">'+(r.reviewed?'확인 완료':'확인 전')+'</span></button>').join(''):'<p class="small">'+(flt==='todo'?'확인할 기록이 없어요.':'저장된 기록이 없어요.')+'</p>';
+  $('items').innerHTML=list.length?list.map(r=>'<button class="item" data-id="'+esc(r.id)+'"><span><b>'+esc(r.who)+'</b> · '+esc(r.ttl)+'<br><span class="small">'+esc(r.date)+' · '+(r.way==='alone'?'혼자 읽기 · ':'')+(r.score!=null?esc(r.score)+'점':'판정 전')+(r.way==='alone'?'':' · 다시 읽음 '+esc(r.cnt.retry)+' · 건너뜀 '+esc(r.cnt.skip))+(r.audio?' · 녹음 '+Math.max(1,Math.round(r.size/1024))+'KB':' · 녹음 없음')+'</span></span><span class="st '+(r.reviewed?'done':'todo')+'">'+(r.reviewed?'확인 완료':'확인 전')+'</span></button>').join(''):'<p class="small">'+(flt==='todo'?'확인할 기록이 없어요.':'저장된 기록이 없어요.')+'</p>';
   try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();$('usage').textContent='이 태블릿에 저장된 양: 약 '+(e.usage/1048576).toFixed(1)+'MB. 확인을 마친 녹음은 지워 두면 좋아요.'}}catch(e){}
   updateBadge();
 }
@@ -475,14 +497,23 @@ $('back').addEventListener('click',()=>{closeOne();drawList()});
 function openOne(){
   $('revList').hidden=true;$('revOne').hidden=false;
   $('rTitle').textContent=cur.who+' · '+cur.ttl;
-  $('rMeta').textContent=cur.date+' · '+cur.score+'점';
-  $('rTiles').innerHTML=tilesHtml(cur.cnt);
+  $('rMeta').textContent=cur.date+' · '+(cur.way==='alone'?'혼자 읽기':'선생님 앞에서');
+  revTiles();
   $('memo').value=cur.memo||'';
   const p=$('player');
   if(cur.audio){url=URL.createObjectURL(cur.audio);p.src=url;p.hidden=false;$('noAudio').hidden=true;$('dl').hidden=false;fixDuration(p)}
   else{p.removeAttribute('src');p.hidden=true;$('noAudio').hidden=false;$('dl').hidden=true}
   $('done').textContent=cur.reviewed?'확인 완료 취소':'확인 완료';
   drawUnits();window.scrollTo({top:0});
+}
+function rescore(){
+  const n=cur.units.length;if(!n)return;
+  const ok=cur.units.filter(u=>judged(u)==='ok').length;
+  cur.score=cur.way==='alone'&&cur.units.some(u=>!judged(u))?null:Math.round(ok/n*100);
+}
+function revTiles(){
+  const j=cur.units.map(judged),ok=j.filter(x=>x==='ok').length,bad=j.filter(x=>x==='bad').length,un=j.filter(x=>!x).length;
+  $('rTiles').innerHTML='<div class="tile"><b>'+ok+'</b><span>맞음</span></div><div class="tile r"><b>'+bad+'</b><span>틀림</span></div><div class="tile"><b>'+un+'</b><span>판정 전</span></div><div class="tile"><b>'+(cur.score!=null?cur.score+'점':'-')+'</b><span>점수</span></div>';
 }
 function fixDuration(p){
   p.onloadedmetadata=()=>{if(p.duration===Infinity||isNaN(p.duration)){p.currentTime=1e101;p.ontimeupdate=()=>{p.ontimeupdate=onTime;p.currentTime=0}}};
@@ -492,11 +523,11 @@ function onTime(){
   const p=$('player');
   if(stopAt!=null&&p.currentTime>=stopAt){p.pause();stopAt=null;markPlaying(-1)}
 }
-const judged=u=>u.fix||(u.how==='skip'?'bad':u.wrong.length?'bad':'ok');
+const judged=u=>u.fix||(u.how==='next'||!u.how?null:u.how==='skip'?'bad':u.wrong.length?'bad':'ok');
 function drawUnits(){
   $('rUnits').innerHTML=cur.units.map((u,i)=>{
     const j=judged(u);
-    const info=u.how==='skip'?'건너뜀':u.wrong.length?u.wrong.map(w=>'<span class="pen" style="font-size:20px">'+esc(w.txt)+'</span>').join(' → ')+' → '+(u.wrong.length+1)+'번째에 성공':'한 번에 성공';
+    const info=u.how==='next'||!u.how?(u.fix?'':'아직 판정 전'):u.how==='skip'?'건너뜀':u.wrong.length?u.wrong.map(w=>'<span class="pen" style="font-size:20px">'+esc(w.txt)+'</span>').join(' → ')+' → '+(u.wrong.length+1)+'번째에 성공':'한 번에 성공';
     return '<div class="urow'+(j==='bad'?' bad':'')+(i===playingRow?' playing':'')+'" id="ur'+i+'"><span class="small">'+(i+1)+'</span><span class="t">'+esc(u.text)+'<small class="small">'+info+(u.fix?' · 선생님 판정: '+(u.fix==='ok'?'맞음':'틀림'):'')+'</small></span><span class="acts">'+(cur.audio?'<button class="btn sm" data-play="'+i+'">▶</button>':'')+'<button class="btn sm judge'+(j==='ok'?' on':'')+'" data-fix="'+i+'" data-v="ok">맞음</button><button class="btn sm judge'+(j==='bad'?' on':'')+'" data-fix="'+i+'" data-v="bad">틀림</button></span></div>';
   }).join('');
 }
@@ -513,9 +544,9 @@ $('rUnits').addEventListener('click',async e=>{
   const fb=e.target.closest('[data-fix]');
   if(fb){
     const u=cur.units[+fb.dataset.fix],v=fb.dataset.v;
-    const auto=u.how==='skip'||u.wrong.length?'bad':'ok';
-    u.fix=v===auto?null:v;
-    await dbPut(cur);drawUnits();
+    if(u.how==='next'||!u.how)u.fix=u.fix===v?null:v;
+    else{const auto=u.how==='skip'||u.wrong.length?'bad':'ok';u.fix=v===auto?null:v}
+    rescore();await dbPut(cur);drawUnits();revTiles();
   }
 });
 $('memo').addEventListener('change',async()=>{if(cur){cur.memo=$('memo').value;await dbPut(cur)}});
@@ -538,18 +569,18 @@ $('del').addEventListener('click',async()=>{
 /* ---------- 설정 / 시작 ---------- */
 function showEnv(){
   const n=[];
-  if(!canRec)n.push('이 브라우저는 녹음을 지원하지 않아요.');
-  if(!SR)n.push('이 브라우저는 자동 판정(음성 인식)을 지원하지 않아요. 크롬에서 열어 주세요.');
+  $('wayNote').textContent=S.way==='alone'?'아이가 한 마디씩 읽고 "다음"을 눌러요. 판정 없이 녹음만 하고, 선생님이 나중에 2차 확인 탭에서 들으며 맞음/틀림을 매겨요.':'마이크가 듣고, 맞게 읽어야 다음 마디로 넘어가요. 틀린 시도는 "들린 말"로 기록돼요. 인식이 틀리면 선생님이 버튼으로 바로잡아요.';
+  if(S.way==='alone'&&!canRec)n.push('이 브라우저는 녹음을 지원하지 않아요.');
+  if(S.way==='teacher'&&!SR)n.push('이 브라우저는 자동 판정(음성 인식)을 지원하지 않아요. 버튼으로 판정하거나 크롬에서 열어 주세요.');
   if(/KAKAOTALK|NAVER|Instagram|FBAN|; wv\)/.test(navigator.userAgent))n.push('카카오톡 등 앱 안에서 열렸어요. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"로 크롬에서 열어 주세요.');
-  if(ls.get('lhr-conflict',false)&&S.rec&&S.auto)n.push('이 기기에서는 녹음하는 동안 자동 판정이 안 됐어요. 녹음할 때는 맞음/틀림 버튼으로 판정하거나, 녹음을 끄면 자동 판정을 쓸 수 있어요.');
   $('envNote').hidden=!n.length;$('envNote').textContent=n.join(' ');
 }
 function settings(){
-  S.unit=document.querySelector('input[name=unit]:checked').value;S.rec=$('optRec').checked;S.auto=$('optAuto').checked;
+  S.unit=document.querySelector('input[name=unit]:checked').value;S.way=document.querySelector('input[name=way]:checked').value;
   ls.set('lhr-set',S);parse();renderSheet();showEnv();
 }
 document.querySelectorAll('input[name=unit]').forEach(i=>i.addEventListener('change',settings));
-$('optRec').addEventListener('change',settings);$('optAuto').addEventListener('change',settings);
+document.querySelectorAll('input[name=way]').forEach(i=>i.addEventListener('change',settings));
 function onScript(){
   if(run)return;view=null;$('resultSec').hidden=true;
   ls.set('lhr-draft',{who:$('who').value,ttl:$('ttl').value,src:$('src').value});
@@ -559,7 +590,7 @@ function onScript(){
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const p=SAMPLES[+b.dataset.p];$('src').value=p.s;$('ttl').value=p.t+' (예시)';onScript()}));
 
 document.querySelector('input[name=unit][value='+S.unit+']').checked=true;
-$('optRec').checked=S.rec&&canRec;$('optRec').disabled=!canRec;$('optAuto').checked=S.auto&&!!SR;$('optAuto').disabled=!SR;
+document.querySelector('input[name=way][value='+(S.way==='alone'?'alone':'teacher')+']').checked=true;
 const d=ls.get('lhr-draft',null);
 if(d&&d.src){$('who').value=d.who||'';$('ttl').value=d.ttl||'';$('src').value=d.src}else{$('src').value=SAMPLES[0].s;$('ttl').value=SAMPLES[0].t+' (예시)'}
 parse();renderSheet();showEnv();updateBadge();
