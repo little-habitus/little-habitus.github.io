@@ -107,7 +107,8 @@ function makeSR(out,onEnd){
   let fin='',err='';
   r.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else tmp+=t}out.textContent=(fin+tmp).trim()||'…'};
   r.onerror=e=>{err=e.error};
-  r.onend=()=>onEnd(fin.trim()||out.textContent.replace('…','').trim(),err);
+  let got='';const _or=r.onresult;r.onresult=e=>{_or(e);let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;got=t.trim()};
+  r.onend=()=>onEnd(fin.trim()||got,err);
   r.start();return r;
 }
 $('b').onclick=()=>{

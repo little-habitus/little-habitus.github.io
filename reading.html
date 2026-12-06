@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>낭독 확인 · 리틀하비투스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1d2433;--mute:#6b7385;--line:#e3e7ee;--band:#e8f4fb;--pen:#d9342b;--ok:#2f8f5b;--card:#fff;--soft:#f5f7fa;--hi:#fff0a0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,3vw,32px) max(4vw,14px)}.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.15}h2{font-size:22px}
+button,input,textarea{font:inherit;color:inherit}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.okb{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.nob{border-color:var(--pen);color:var(--pen)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:15px}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(217,52,43,.4);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.small{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+.pen{font-family:"Nanum Pen Script",cursive;color:var(--pen);font-size:24px;line-height:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 상단 */
+.top{background:var(--band);padding-bottom:0}
+.top .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(26px,4vw,36px);padding-bottom:12px}
+.tabs{display:flex;gap:4px}
+.tabs button{border:0;background:transparent;min-height:50px;padding:0 20px;border-radius:14px 14px 0 0;cursor:pointer;font-size:18px;color:var(--mute)}
+.tabs button.on{background:var(--bg);color:var(--ink);font-weight:bold}
+.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--pen);color:#fff;font-size:13px;line-height:22px;text-align:center;margin-left:4px}
+
+/* 준비 */
+.prep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.prep .full{grid-column:1/-1}
+.prep label.l{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.prep input[type=text],.prep textarea{width:100%;font-size:17px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}
+.prep textarea{min-height:120px;resize:vertical;line-height:1.8}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:4px;gap:2px}
+.seg label{min-height:42px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:bold}
+.chk{display:inline-flex;gap:8px;align-items:center;cursor:pointer;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--pen)}
+.go{min-height:60px;padding:0 30px 0 24px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-size:20px;display:inline-flex;align-items:center;gap:10px;cursor:pointer}
+.go i{width:14px;height:14px;border-radius:50%;background:var(--pen)}
+.go.on i{border-radius:3px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.note{padding:10px 14px;border-radius:12px;background:#fff6e5;color:#7a4b00;font-size:15px}
+@media(max-width:620px){.prep{grid-template-columns:minmax(0,1fr)}}
+
+/* 읽기 카드 */
+.focus{background:var(--band);border-radius:22px;padding:clamp(18px,3vw,30px);display:grid;gap:14px}
+.focus .lbl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px;color:var(--mute)}
+.rec-dot{display:inline-flex;align-items:center;gap:6px;color:var(--pen)}
+.rec-dot::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--pen);animation:pulse 1s infinite}
+.unit{font-size:clamp(34px,7vw,58px);line-height:1.25;word-break:keep-all;text-wrap:balance}
+.last{min-height:1.6em;font-size:16px}
+.last b{font-family:"Nanum Pen Script",cursive;color:var(--pen);font-size:28px;font-weight:normal}
+.focus.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fbtn{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.fbtn .btn{min-height:58px;font-size:18px}
+@media(max-width:520px){.fbtn{grid-template-columns:1fr 1fr}.fbtn .okb{grid-column:1/-1}}
+
+/* 원고 */
+.sheet{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:clamp(20px,3.5vw,36px) clamp(16px,3.5vw,40px)}
+.sheet .head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1.5px dashed var(--line);padding-bottom:10px;margin-bottom:16px}
+.score{font-family:"Nanum Pen Script",cursive;color:var(--pen);font-size:44px;line-height:.8}
+.text{font-size:clamp(19px,2.4vw,23px);line-height:2.7;word-break:keep-all}
+.text p{margin:0 0 .4em}
+.w{position:relative;display:inline-block;line-height:1.3;padding:0 1px;border-radius:5px}
+.w.cur{background:var(--hi)}
+.w.pend,.w.todo{color:var(--mute)}
+.w.miss{color:var(--mute);text-decoration:line-through 2px var(--pen)}
+.w.miss::before{content:"";position:absolute;inset:-5px -6px;border:2px solid var(--pen);border-radius:50%;transform:rotate(-3deg)}
+.w.retry{text-decoration:underline wavy var(--pen) 1.5px;text-underline-offset:6px}
+.w .n{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-family:"Nanum Pen Script",cursive;color:var(--pen);font-size:22px;line-height:1;white-space:nowrap;padding-bottom:3px}
+
+/* 결과 / 2차 확인 */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{background:var(--soft);border-radius:14px;padding:12px 14px}
+.tile b{display:block;font-size:30px;line-height:1.1;white-space:nowrap}
+.tile span{font-size:14px;color:var(--mute)}
+.tile.r b{color:var(--pen)}
+@media(max-width:620px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.box{background:var(--soft);border-radius:14px;padding:14px 16px}
+.box h3{font-size:17px;margin-bottom:6px}
+.box ul{margin:0;padding-left:1.1em}.box li{margin:4px 0}
+.savebar{display:grid;gap:10px;border:2px solid var(--ink);border-radius:18px;padding:16px}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;background:var(--card);text-align:left;width:100%}
+.item:hover{border-color:var(--ink)}
+.item b{font-size:19px}
+.st{font-size:14px;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.st.todo{background:#fde8e6;color:var(--pen)}.st.done{background:#e3f4ea;color:var(--ok)}
+.urow{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.urow .t{font-size:20px;word-break:keep-all}
+.urow .t small{display:block;font-size:15px}
+.urow.bad .t{color:var(--pen)}
+.urow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.urow.playing{background:var(--hi);border-radius:10px}
+.judge.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+audio{width:100%}
+textarea.memo{width:100%;min-height:70px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <h1>낭독 확인</h1>
+    <nav class="tabs"><button id="tabRead" class="on">읽기</button><button id="tabReview">2차 확인<span class="badge" id="badge" hidden>0</span></button></nav>
+  </div>
+</header>
+
+<!-- ================= 읽기 ================= -->
+<div id="pageRead">
+<section class="band" id="prepSec">
+  <div class="wrap" style="display:grid;gap:14px">
+    <div class="prep">
+      <div><label class="l" for="who">학생 이름</label><input type="text" id="who" placeholder="예: 김가은" autocomplete="off"></div>
+      <div><label class="l" for="ttl">대본 제목</label><input type="text" id="ttl" placeholder="예: 소나기 3쪽" autocomplete="off"></div>
+      <div class="full"><label class="l" for="src">대본 <span class="small">— 의미 단위로 끊을 곳에 / 를 넣어요</span></label>
+        <textarea id="src" placeholder="읽을 글을 붙여 넣으세요."></textarea>
+        <div class="row" style="margin-top:8px"><span class="small">예시:</span><button class="btn sm" data-p="0">저학년 · 달팽이</button><button class="btn sm" data-p="1">고학년 · 북극성</button></div>
+      </div>
+    </div>
+    <div class="row" style="gap:14px 24px">
+      <div class="row"><span class="small">끊어 읽기</span><div class="seg"><label><input type="radio" name="unit" value="word" checked>어절</label><label><input type="radio" name="unit" value="meaning">의미 단위</label></div></div>
+      <label class="chk"><input type="checkbox" id="optRec" checked>녹음하기</label>
+      <label class="chk"><input type="checkbox" id="optAuto" checked>마이크 자동 판정</label>
+    </div>
+    <div class="note" id="envNote" hidden></div>
+    <div class="row"><button class="go" id="go"><i></i><span>읽기 시작</span></button><span class="small" id="state" aria-live="polite"></span></div>
+  </div>
+</section>
+
+<section class="band" id="runSec" hidden style="padding-bottom:0">
+  <div class="wrap">
+    <div class="focus" id="focus">
+      <div class="lbl"><span id="fPos"></span><span><span class="rec-dot" id="recDot" hidden>녹음 중</span> <span id="srState"></span></span></div>
+      <div class="unit" id="fUnit"></div>
+      <div class="last" id="fLast"></div>
+      <div class="fbtn">
+        <button class="btn okb" id="bOk">맞게 읽었어요 ⏎</button>
+        <button class="btn nob" id="bNo">틀렸어요 (X)</button>
+        <button class="btn" id="bSkip">건너뛰기</button>
+      </div>
+      <div class="row"><button class="btn sm" id="bEnd">그만 읽기</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap" style="display:grid;gap:14px">
+    <div class="sheet">
+      <div class="head"><div><b id="sheetTitle">낭독 원고</b><div class="small" id="sheetWho"></div></div><div class="score" id="score"></div></div>
+      <div class="text" id="sheet"></div>
+    </div>
+    <div id="resultSec" hidden style="display:grid;gap:14px">
+      <div id="results"></div>
+      <div class="savebar">
+        <b>이 기록을 어떻게 할까요?</b>
+        <div class="row">
+          <button class="btn dark" id="saveAudio">녹음과 함께 저장 (2차 확인)</button>
+          <button class="btn" id="saveLite">결과만 저장</button>
+          <button class="btn" id="discard">저장하지 않기</button>
+        </div>
+        <span class="small" id="saveMsg"></span>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ================= 2차 확인 ================= -->
+<div id="pageReview" hidden>
+<section class="band">
+  <div class="wrap" style="display:grid;gap:14px" id="revList">
+    <div class="row" style="justify-content:space-between"><h2>저장된 기록</h2><div class="seg"><label><input type="radio" name="flt" value="todo" checked>확인 전</label><label><input type="radio" name="flt" value="all">전체</label></div></div>
+    <div class="list" id="items"></div>
+    <p class="small" id="usage"></p>
+  </div>
+  <div class="wrap" style="display:grid;gap:14px" id="revOne" hidden>
+    <div class="row"><button class="btn sm" id="back">← 목록</button></div>
+    <div><h2 id="rTitle"></h2><div class="small" id="rMeta"></div></div>
+    <audio id="player" controls preload="auto"></audio>
+    <p class="small" id="noAudio" hidden>이 기록은 녹음 없이 결과만 저장됐어요.</p>
+    <div class="tiles" id="rTiles"></div>
+    <div><h3 style="margin-bottom:4px">마디별로 다시 듣기</h3><p class="small" style="margin:0">▶를 누르면 그 마디를 읽기 시작한 곳부터 재생해요. 들어 보고 판정이 틀렸으면 맞음/틀림을 눌러 고쳐 주세요.</p></div>
+    <div id="rUnits"></div>
+    <label class="small" for="memo">선생님 메모</label>
+    <textarea class="memo" id="memo" placeholder="예: '닿는다는'을 계속 [단는다는]으로 읽음. 다음 시간 다시 확인."></textarea>
+    <div class="row">
+      <button class="btn okb" id="done">확인 완료</button>
+      <button class="btn" id="dl">녹음 내려받기</button>
+      <button class="btn nob" id="del">삭제</button>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>(String(s).toLowerCase().match(/[\p{L}\p{N}]/gu)||[]);
+const now=()=>performance.now();
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SAMPLES=[
+ {t:'달팽이',s:'작은 달팽이 한 마리가 비 온 뒤 풀잎 위를 천천히 기어갑니다.\n달팽이는 서두르지 않아요. 한 걸음씩 가다 보면 어느새 꽃밭에 닿는다는 걸 알고 있거든요.'},
+ {t:'북극성',s:'옛날 사람들은 밤하늘의 별을 보고 길을 찾았습니다. 북쪽 하늘에서 늘 같은 자리를 지키는 북극성은 바다를 건너는 뱃사람들에게 가장 믿음직한 길잡이였지요.\n오늘날에는 위성이 길을 알려 주지만, 맑은 밤에 고개를 들어 별자리를 찾아보는 일은 여전히 우리를 설레게 합니다.'}
+];
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const canRec=!!(navigator.mediaDevices&&window.MediaRecorder);
+const S=Object.assign({unit:'word',rec:true,auto:true},ls.get('lhr-set',{}));
+
+/* ---------- 저장소 (IndexedDB) ---------- */
+let dbp=null;
+function db(){
+  if(!dbp)dbp=new Promise((res,rej)=>{const r=indexedDB.open('lh-reading',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  return dbp;
+}
+async function tx(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('s',mode),st=t.objectStore('s');const r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
+const dbAll=()=>tx('readonly',st=>st.getAll());
+const dbPut=v=>tx('readwrite',st=>st.put(v));
+const dbDel=id=>tx('readwrite',st=>st.delete(id));
+
+/* ---------- 대본 ---------- */
+let words=[],units=[],hasSlash=false;
+function parse(){
+  words=[];const txt=$('src').value;hasSlash=txt.includes('/');
+  txt.split('\n').forEach((ln,li)=>{
+    const start=words.length;
+    for(const p of ln.split(/\s+/).filter(Boolean)){
+      const parts=p.split('/');
+      parts.forEach((t,k)=>{if(t)words.push({t,line:li,chars:norm(t),brk:false});if(k<parts.length-1&&words.length>start)words[words.length-1].brk=true});
+    }
+    if(words.length>start)words[words.length-1].end=true;
+  });
+  units=[];
+  if(S.unit==='word')words.forEach((w,i)=>{if(w.chars.length)units.push({ws:[i],chars:w.chars,text:w.t})});
+  else{
+    let g=[];
+    const close=()=>{if(g.some(i=>words[i].chars.length))units.push({ws:g.slice(),chars:g.flatMap(i=>words[i].chars),text:g.map(i=>words[i].t).join(' ')});g=[]};
+    words.forEach((w,i)=>{g.push(i);if(w.brk||w.end||(!hasSlash&&(/[,.!?…:;"”’」』)]$/.test(w.t)||g.length>=3)))close()});
+    close();
+  }
+}
+
+/* ---------- 원고 ---------- */
+let run=null,view=null;
+function renderSheet(){
+  $('sheetTitle').textContent=$('ttl').value.trim()||'낭독 원고';
+  $('sheetWho').textContent=$('who').value.trim();
+  if(!words.length){$('sheet').innerHTML='<p class="small" style="font-size:17px">위에 대본을 넣으면 여기에 원고가 만들어져요.</p>';$('score').textContent='';return}
+  const st=words.map(()=>''),nt=words.map(()=>'');
+  const s=run||view;
+  if(s){
+    s.units.forEach((u,ui)=>{
+      const r=s.res[ui];let c;
+      if(r.how){c=r.how==='skip'?'miss':r.wrong.length?'retry':'ok'}else c=run?(ui===run.cur?'cur':'pend'):'todo';
+      u.ws.forEach(i=>{if(words[i].chars.length||c==='cur')st[i]=c});
+      if(c==='retry')nt[u.ws[0]]=(r.wrong.length+1)+'번';
+    });
+  }
+  let h='',line=-1;
+  words.forEach((w,i)=>{
+    if(w.line!==line){if(line>=0)h+='</p>';h+='<p>';line=w.line}
+    h+='<span class="w '+st[i]+'">'+(nt[i]?'<span class="n">'+esc(nt[i])+'</span>':'')+esc(w.t)+'</span> ';
+  });
+  $('sheet').innerHTML=h+'</p>';
+  $('score').textContent=view?view.score+'점':'';
+  const c=document.querySelector('.w.cur');
+  if(c){const r=c.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)c.scrollIntoView({block:'center',behavior:'smooth'})}
+}
+
+/* ---------- 녹음 ---------- */
+let stream=null,mr=null,chunks=[],recT0=0;
+const pickType=()=>['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+async function startRecording(){
+  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  const type=pickType();chunks=[];
+  mr=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:32000}:undefined);
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.start(1000);recT0=now();
+}
+function stopRecording(){
+  return new Promise(res=>{
+    if(!mr){res(null);return}
+    const m=mr;mr=null;
+    m.onstop=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;const b=new Blob(chunks,{type:m.mimeType||'audio/webm'});res(b.size>1000?b:null)};
+    try{m.stop()}catch(e){res(null)}
+  });
+}
+const tRec=()=>recT0?Math.round(now()-recT0):0;
+
+/* ---------- 음성 인식 ---------- */
+let sr=null,srWanted=false,srFails=0,srText='',srLast=0,srGot=false,srWatch=0;
+function startSR(){
+  if(!SR||!srWanted)return;
+  try{
+    sr=new SR();sr.lang='ko-KR';sr.continuous=false;sr.interimResults=true;sr.maxAlternatives=1;
+    sr.onstart=()=>{srText='';if(run)run.consumed=0;$('srState').textContent='듣는 중';srLast=now()};
+    sr.onresult=e=>{
+      srGot=true;
+      let t='',fin=false;for(let i=0;i<e.results.length;i++){t+=e.results[i][0].transcript+' ';if(e.results[i].isFinal)fin=true}
+      srText=t.trim();srFails=0;stepSpeech(fin);
+    };
+    sr.onerror=e=>{
+      if(e.error==='no-speech'||e.error==='aborted')return;
+      if(e.error==='audio-capture'&&mr){srWanted=false;conflict();return}
+      if(e.error==='not-allowed'||e.error==='service-not-allowed'){srWanted=false;$('srState').textContent='자동 판정 꺼짐(마이크 권한)';return}
+      srFails++;
+    };
+    sr.onend=()=>{sr=null;$('srState').textContent='';if(srWanted&&run&&srFails<6)setTimeout(startSR,now()-srLast<400?600:120)};
+    sr.start();
+  }catch(e){srFails++;if(srWanted&&run&&srFails<6)setTimeout(startSR,800)}
+}
+function stopSR(){srWanted=false;clearTimeout(srWatch);if(sr){try{sr.abort()}catch(e){}sr=null}}
+function conflict(){
+  ls.set('lhr-conflict',true);
+  $('srState').textContent='녹음 중에는 자동 판정이 안 되는 기기예요 — 버튼으로 판정해 주세요';
+  showEnv();
+}
+
+/* ---------- 한 마디씩 판정 ---------- */
+function stepSpeech(isFinal){
+  if(!run)return;
+  let F=norm(srText).join('').slice(run.consumed);
+  while(run&&run.cur<run.units.length){
+    const U=run.units[run.cur].chars.join('');
+    const idx=F.indexOf(U);
+    if(idx>=0){
+      const pre=F.slice(0,idx);if(pre.length>=2)run.res[run.cur].wrong.push({t:tRec(),txt:pre});
+      run.consumed+=idx+U.length;F=F.slice(idx+U.length);advance('read');continue;
+    }
+    if(!F||U.startsWith(F))break;
+    if(isFinal||F.length>=U.length+8){run.consumed+=F.length;wrongTry(F)}
+    break;
+  }
+}
+function consumeAll(){if(run)run.consumed=norm(srText).length}
+function advance(how){
+  const r=run.res[run.cur];r.how=how;r.t1=tRec();
+  run.cur++;
+  if(run.cur>=run.units.length){finish();return}
+  run.res[run.cur].t0=tRec();
+  showFocus();renderSheet();
+}
+function wrongTry(txt){
+  run.res[run.cur].wrong.push({t:tRec(),txt:txt||'(틀림)'});
+  const f=$('focus');f.classList.remove('bad');void f.offsetWidth;f.classList.add('bad');
+  showFocus();renderSheet();
+}
+function showFocus(){
+  const u=run.units[run.cur];if(!u)return;
+  $('fPos').textContent=(run.cur+1)+' / '+run.units.length+' 마디';
+  $('fUnit').textContent=u.text;
+  const r=run.res[run.cur],w=r.wrong[r.wrong.length-1];
+  $('fLast').innerHTML=w?'다시 읽어 볼까요? 방금 들린 말: <b>'+esc(w.txt)+'</b> <span class="small">('+(r.wrong.length+1)+'번째 도전)</span>':'<span class="small">이 부분을 소리 내어 읽어 주세요.</span>';
+}
+
+/* ---------- 시작 / 끝 ---------- */
+$('go').addEventListener('click',async()=>{
+  if(run)return;
+  parse();
+  if(!units.length){$('state').textContent='먼저 대본을 넣어 주세요.';return}
+  $('state').textContent='';$('go').disabled=true;
+  let recOn=false;
+  if(S.rec&&canRec){
+    try{await startRecording();recOn=true}catch(e){$('state').textContent='녹음을 시작하지 못했어요 ('+e.name+'). 녹음 없이 진행해요.'}
+  }
+  run={units:units.slice(),cur:0,res:units.map(()=>({wrong:[],how:null,t0:0,t1:0})),consumed:0,started:Date.now(),recOn};
+  view=null;
+  $('prepSec').hidden=true;$('runSec').hidden=false;$('resultSec').hidden=true;$('recDot').hidden=!recOn;
+  showFocus();renderSheet();$('go').disabled=false;
+  srFails=0;srGot=false;srWanted=S.auto&&!!SR;startSR();
+  clearTimeout(srWatch);
+  if(srWanted&&recOn)srWatch=setTimeout(()=>{if(run&&!srGot){$('srState').textContent='자동 판정이 반응하지 않아요 — 버튼으로 판정해 주세요';ls.set('lhr-conflict',true)}},12000);
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+async function finish(){
+  if(!run)return;
+  const r=run;run=null;stopSR();
+  const blob=await stopRecording();recT0=0;
+  const done=r.res.slice(0,r.cur);
+  const first=done.filter(x=>x.how!=='skip'&&!x.wrong.length).length;
+  r.score=r.units.length?Math.round(first/r.units.length*100):0;
+  r.cnt={first,retry:done.filter(x=>x.how!=='skip'&&x.wrong.length).length,skip:done.filter(x=>x.how==='skip').length+(r.units.length-r.cur),secs:Math.round((Date.now()-r.started)/1000)};
+  r.blob=blob;
+  view=r;
+  $('runSec').hidden=true;$('prepSec').hidden=false;$('resultSec').hidden=false;
+  $('saveAudio').hidden=!blob;$('saveMsg').textContent=blob?'녹음 크기 약 '+Math.max(1,Math.round(blob.size/1024))+'KB':'';
+  ['saveAudio','saveLite','discard'].forEach(id=>$(id).disabled=false);
+  renderSheet();drawResults();
+  $('resultSec').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('bOk').addEventListener('click',()=>{if(run){consumeAll();advance(run.res[run.cur].wrong.length?'pass':'read')}});
+$('bNo').addEventListener('click',()=>{if(run){consumeAll();wrongTry('')}});
+$('bSkip').addEventListener('click',()=>{if(run){consumeAll();advance('skip')}});
+$('bEnd').addEventListener('click',()=>finish());
+document.addEventListener('keydown',e=>{
+  if(!run||e.isComposing||e.repeat||e.target.closest('textarea,input[type=text]'))return;
+  if(e.key==='Enter'){e.preventDefault();e.stopPropagation();$('bOk').click()}
+  else if(e.key==='x'||e.key==='X'||e.key==='ㅌ'){e.preventDefault();$('bNo').click()}
+},true);
+
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function tilesHtml(c){return '<div class="tile"><b>'+c.first+'</b><span>한 번에 성공</span></div><div class="tile r"><b>'+c.retry+'</b><span>다시 읽어 성공</span></div><div class="tile r"><b>'+c.skip+'</b><span>건너뜀·못 읽음</span></div><div class="tile"><b>'+fmt(c.secs)+'</b><span>걸린 시간</span></div>'}
+function drawResults(){
+  const v=view;
+  const rt=v.units.map((u,i)=>({u,r:v.res[i]})).filter(x=>x.r.wrong.length);
+  $('results').innerHTML='<div class="tiles">'+tilesHtml(v.cnt)+'</div><div class="box" style="margin-top:12px"><h3>다시 읽은 마디</h3>'+(rt.length?'<ul>'+rt.map(x=>'<li><b>'+esc(x.u.text)+'</b> — '+x.r.wrong.map(w=>'<span class="pen">'+esc(w.txt)+'</span>').join(' → ')+' → '+(x.r.how==='skip'?'건너뜀':(x.r.wrong.length+1)+'번째에 성공')+'</li>').join('')+'</ul>':'<span class="small">없어요. 모두 한 번에 읽었어요.</span>')+'</div>';
+}
+
+/* ---------- 저장 ---------- */
+async function save(withAudio){
+  if(!view)return;
+  ['saveAudio','saveLite','discard'].forEach(id=>$(id).disabled=true);
+  const v=view;
+  const rec={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),date:new Date().toLocaleString('ko-KR',{dateStyle:'short',timeStyle:'short'}),ts:Date.now(),who:$('who').value.trim()||'이름 없음',ttl:$('ttl').value.trim()||'제목 없음',
+    score:v.score,cnt:v.cnt,units:v.units.map((u,i)=>({text:u.text,how:v.res[i].how,wrong:v.res[i].wrong,t0:v.res[i].t0,t1:v.res[i].t1,fix:null})),
+    audio:withAudio?v.blob:null,size:withAudio&&v.blob?v.blob.size:0,reviewed:!withAudio,memo:''};
+  try{
+    await dbPut(rec);
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+    $('saveMsg').textContent=withAudio?'저장했어요. "2차 확인" 탭에서 다시 들을 수 있어요.':'결과를 저장했어요.';
+    updateBadge();
+  }catch(e){$('saveMsg').textContent='저장하지 못했어요: '+(e&&e.name||e);['saveAudio','saveLite','discard'].forEach(id=>$(id).disabled=false)}
+}
+$('saveAudio').addEventListener('click',()=>save(true));
+$('saveLite').addEventListener('click',()=>save(false));
+$('discard').addEventListener('click',()=>{view=null;$('resultSec').hidden=true;renderSheet()});
+
+/* ---------- 2차 확인 ---------- */
+let cur=null,url=null,stopAt=null,playingRow=-1;
+function tab(which){
+  $('tabRead').classList.toggle('on',which==='read');$('tabReview').classList.toggle('on',which!=='read');
+  $('pageRead').hidden=which!=='read';$('pageReview').hidden=which==='read';
+  if(which!=='read'){closeOne();drawList()}
+}
+$('tabRead').addEventListener('click',()=>tab('read'));
+$('tabReview').addEventListener('click',()=>{if(run)return;tab('review')});
+document.querySelectorAll('input[name=flt]').forEach(i=>i.addEventListener('change',drawList));
+
+async function updateBadge(){
+  try{const all=await dbAll();const n=all.filter(r=>!r.reviewed).length;$('badge').textContent=n;$('badge').hidden=!n}catch(e){}
+}
+async function drawList(){
+  let all=[];try{all=await dbAll()}catch(e){}
+  all.sort((a,b)=>b.ts-a.ts);
+  const flt=document.querySelector('input[name=flt]:checked').value;
+  const list=flt==='todo'?all.filter(r=>!r.reviewed):all;
+  $('items').innerHTML=list.length?list.map(r=>'<button class="item" data-id="'+esc(r.id)+'"><span><b>'+esc(r.who)+'</b> · '+esc(r.ttl)+'<br><span class="small">'+esc(r.date)+' · '+esc(r.score)+'점 · 다시 읽음 '+esc(r.cnt.retry)+' · 건너뜀 '+esc(r.cnt.skip)+(r.audio?' · 녹음 '+Math.max(1,Math.round(r.size/1024))+'KB':' · 녹음 없음')+'</span></span><span class="st '+(r.reviewed?'done':'todo')+'">'+(r.reviewed?'확인 완료':'확인 전')+'</span></button>').join(''):'<p class="small">'+(flt==='todo'?'확인할 기록이 없어요.':'저장된 기록이 없어요.')+'</p>';
+  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();$('usage').textContent='이 태블릿에 저장된 양: 약 '+(e.usage/1048576).toFixed(1)+'MB. 확인을 마친 녹음은 지워 두면 좋아요.'}}catch(e){}
+  updateBadge();
+}
+$('items').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-id]');if(!b)return;
+  const all=await dbAll();cur=all.find(r=>r.id===b.dataset.id);if(cur)openOne();
+});
+function closeOne(){
+  const p=$('player');p.pause();if(url){URL.revokeObjectURL(url);url=null}
+  cur=null;$('revOne').hidden=true;$('revList').hidden=false;
+}
+$('back').addEventListener('click',()=>{closeOne();drawList()});
+
+function openOne(){
+  $('revList').hidden=true;$('revOne').hidden=false;
+  $('rTitle').textContent=cur.who+' · '+cur.ttl;
+  $('rMeta').textContent=cur.date+' · '+cur.score+'점';
+  $('rTiles').innerHTML=tilesHtml(cur.cnt);
+  $('memo').value=cur.memo||'';
+  const p=$('player');
+  if(cur.audio){url=URL.createObjectURL(cur.audio);p.src=url;p.hidden=false;$('noAudio').hidden=true;$('dl').hidden=false;fixDuration(p)}
+  else{p.removeAttribute('src');p.hidden=true;$('noAudio').hidden=false;$('dl').hidden=true}
+  $('done').textContent=cur.reviewed?'확인 완료 취소':'확인 완료';
+  drawUnits();window.scrollTo({top:0});
+}
+function fixDuration(p){
+  p.onloadedmetadata=()=>{if(p.duration===Infinity||isNaN(p.duration)){p.currentTime=1e101;p.ontimeupdate=()=>{p.ontimeupdate=onTime;p.currentTime=0}}};
+  p.ontimeupdate=onTime;
+}
+function onTime(){
+  const p=$('player');
+  if(stopAt!=null&&p.currentTime>=stopAt){p.pause();stopAt=null;markPlaying(-1)}
+}
+const judged=u=>u.fix||(u.how==='skip'?'bad':u.wrong.length?'bad':'ok');
+function drawUnits(){
+  $('rUnits').innerHTML=cur.units.map((u,i)=>{
+    const j=judged(u);
+    const info=u.how==='skip'?'건너뜀':u.wrong.length?u.wrong.map(w=>'<span class="pen" style="font-size:20px">'+esc(w.txt)+'</span>').join(' → ')+' → '+(u.wrong.length+1)+'번째에 성공':'한 번에 성공';
+    return '<div class="urow'+(j==='bad'?' bad':'')+(i===playingRow?' playing':'')+'" id="ur'+i+'"><span class="small">'+(i+1)+'</span><span class="t">'+esc(u.text)+'<small class="small">'+info+(u.fix?' · 선생님 판정: '+(u.fix==='ok'?'맞음':'틀림'):'')+'</small></span><span class="acts">'+(cur.audio?'<button class="btn sm" data-play="'+i+'">▶</button>':'')+'<button class="btn sm judge'+(j==='ok'?' on':'')+'" data-fix="'+i+'" data-v="ok">맞음</button><button class="btn sm judge'+(j==='bad'?' on':'')+'" data-fix="'+i+'" data-v="bad">틀림</button></span></div>';
+  }).join('');
+}
+function markPlaying(i){playingRow=i;document.querySelectorAll('.urow.playing').forEach(e=>e.classList.remove('playing'));if(i>=0){const e=$('ur'+i);if(e)e.classList.add('playing')}}
+$('rUnits').addEventListener('click',async e=>{
+  const pb=e.target.closest('[data-play]');
+  if(pb){
+    const i=+pb.dataset.play,u=cur.units[i],p=$('player');
+    const from=Math.max(0,(u.t0||0)/1000-0.4),to=u.t1?u.t1/1000+0.6:null;
+    stopAt=to;markPlaying(i);
+    try{p.currentTime=from;await p.play()}catch(err){}
+    return;
+  }
+  const fb=e.target.closest('[data-fix]');
+  if(fb){
+    const u=cur.units[+fb.dataset.fix],v=fb.dataset.v;
+    const auto=u.how==='skip'||u.wrong.length?'bad':'ok';
+    u.fix=v===auto?null:v;
+    await dbPut(cur);drawUnits();
+  }
+});
+$('memo').addEventListener('change',async()=>{if(cur){cur.memo=$('memo').value;await dbPut(cur)}});
+$('done').addEventListener('click',async()=>{
+  if(!cur)return;cur.memo=$('memo').value;cur.reviewed=!cur.reviewed;await dbPut(cur);
+  if(cur.reviewed){closeOne();drawList()}else $('done').textContent='확인 완료';
+});
+$('dl').addEventListener('click',()=>{
+  if(!cur||!cur.audio)return;
+  const ext=(cur.audio.type||'').includes('mp4')?'m4a':'webm';
+  const a=document.createElement('a');a.href=url;a.download=(cur.who+'_'+cur.ttl+'_'+cur.date).replace(/[\\/:*?"<>|\s.]+/g,'_')+'.'+ext;document.body.appendChild(a);a.click();a.remove();
+});
+let delArm=0;
+$('del').addEventListener('click',async()=>{
+  if(!cur)return;
+  if(Date.now()-delArm>3000){delArm=Date.now();$('del').textContent='한 번 더 누르면 삭제돼요';setTimeout(()=>{$('del').textContent='삭제'},3000);return}
+  await dbDel(cur.id);closeOne();drawList();$('del').textContent='삭제';
+});
+
+/* ---------- 설정 / 시작 ---------- */
+function showEnv(){
+  const n=[];
+  if(!canRec)n.push('이 브라우저는 녹음을 지원하지 않아요.');
+  if(!SR)n.push('이 브라우저는 자동 판정(음성 인식)을 지원하지 않아요. 크롬에서 열어 주세요.');
+  if(/KAKAOTALK|NAVER|Instagram|FBAN|; wv\)/.test(navigator.userAgent))n.push('카카오톡 등 앱 안에서 열렸어요. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"로 크롬에서 열어 주세요.');
+  if(ls.get('lhr-conflict',false)&&S.rec&&S.auto)n.push('이 기기에서는 녹음하는 동안 자동 판정이 안 됐어요. 녹음할 때는 맞음/틀림 버튼으로 판정하거나, 녹음을 끄면 자동 판정을 쓸 수 있어요.');
+  $('envNote').hidden=!n.length;$('envNote').textContent=n.join(' ');
+}
+function settings(){
+  S.unit=document.querySelector('input[name=unit]:checked').value;S.rec=$('optRec').checked;S.auto=$('optAuto').checked;
+  ls.set('lhr-set',S);parse();renderSheet();showEnv();
+}
+document.querySelectorAll('input[name=unit]').forEach(i=>i.addEventListener('change',settings));
+$('optRec').addEventListener('change',settings);$('optAuto').addEventListener('change',settings);
+function onScript(){
+  if(run)return;view=null;$('resultSec').hidden=true;
+  ls.set('lhr-draft',{who:$('who').value,ttl:$('ttl').value,src:$('src').value});
+  parse();renderSheet();
+}
+['src','ttl','who'].forEach(id=>$(id).addEventListener('input',onScript));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const p=SAMPLES[+b.dataset.p];$('src').value=p.s;$('ttl').value=p.t+' (예시)';onScript()}));
+
+document.querySelector('input[name=unit][value='+S.unit+']').checked=true;
+$('optRec').checked=S.rec&&canRec;$('optRec').disabled=!canRec;$('optAuto').checked=S.auto&&!!SR;$('optAuto').disabled=!SR;
+const d=ls.get('lhr-draft',null);
+if(d&&d.src){$('who').value=d.who||'';$('ttl').value=d.ttl||'';$('src').value=d.src}else{$('src').value=SAMPLES[0].s;$('ttl').value=SAMPLES[0].t+' (예시)'}
+parse();renderSheet();showEnv();updateBadge();
+window.__T={parse,get units(){return units},set srText(v){srText=v},stepSpeech,get run(){return run},startRun(){run={units:units.slice(),cur:0,res:units.map(()=>({wrong:[],how:null,t0:0,t1:0})),consumed:0,started:Date.now()}}};
+}
+</script>
+</body>
+</html>
