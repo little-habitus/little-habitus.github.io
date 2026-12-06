@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>낭독 녹음 테스트</title>
+<style>
+:root{--ink:#1d2433;--mute:#6b7385;--line:#e3e7ee;--band:#e8f4fb;--pen:#d9342b;--ok:#2f8f5b;--soft:#f5f7fa}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 "Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{background:var(--band);padding:24px 20px}
+h1{margin:0;font-size:30px}h2{margin:0 0 4px;font-size:21px}
+header p{margin:6px 0 0;color:var(--mute)}
+main{max-width:760px;margin:0 auto;padding:20px;display:grid;gap:16px}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:10px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+button{font:inherit;min-height:52px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:#fff;cursor:pointer}
+button.stop{background:var(--pen)}button:disabled{opacity:.4}
+.out{background:var(--soft);border-radius:12px;padding:10px 14px;min-height:48px;font-size:16px;white-space:pre-wrap;word-break:keep-all}
+.res{font-weight:bold}.res.ok{color:var(--ok)}.res.no{color:var(--pen)}
+audio{width:100%}
+.sum{background:var(--band);border-radius:16px;padding:18px}
+.sum ul{margin:6px 0 10px;padding-left:1.2em}
+</style>
+</head>
+<body>
+<header>
+  <h1>낭독 녹음 테스트</h1>
+  <p>이 태블릿에서 녹음과 음성 인식이 함께 되는지 확인해요. 1 → 2 → 3 순서로 눌러 주세요. 처음에 마이크 허용을 물으면 "허용"을 눌러 주세요.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. 녹음만</h2>
+    <p>버튼을 누르고 "안녕하세요, 리틀하비투스입니다"라고 말한 뒤 멈추세요. 다시 들어서 목소리가 들리면 성공이에요.</p>
+    <div><button id="a">녹음 시작</button></div>
+    <audio id="aPlay" controls hidden></audio>
+    <div class="res" id="aRes"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. 음성 인식만</h2>
+    <p>버튼을 누르고 "작은 달팽이 한 마리가"라고 말해 보세요. 아래에 글자가 나오면 성공이에요.</p>
+    <div><button id="b">인식 시작</button></div>
+    <div class="out" id="bOut"></div>
+    <div class="res" id="bRes"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. 녹음 + 음성 인식 함께</h2>
+    <p>버튼을 누르고 "작은 달팽이 한 마리가 비 온 뒤 풀잎 위를 기어갑니다"라고 천천히 읽은 뒤 멈추세요. 글자가 나오고, 녹음도 다시 들리면 성공이에요.</p>
+    <div><button id="c">함께 시작</button></div>
+    <div class="out" id="cOut"></div>
+    <audio id="cPlay" controls hidden></audio>
+    <div class="res" id="cRes"></div>
+  </section>
+
+  <section class="sum">
+    <h2>결과</h2>
+    <ul id="sum"><li>아직 테스트 전이에요.</li></ul>
+    <p style="margin:0 0 10px;color:var(--mute);font-size:15px">테스트를 마치면 아래 버튼을 눌러 결과를 복사한 뒤 Claude에게 붙여 넣어 주세요. 직접 들어 본 결과(목소리가 들렸는지)도 함께 적어 주세요.</p>
+    <button id="copy">결과 복사</button> <span id="copyMsg" style="color:var(--mute);font-size:15px"></span>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const R={env:navigator.userAgent,rec:'아직',sr:'아직',both:'아직',bothNote:''};
+const setRes=(id,ok,msg)=>{const e=$(id);e.className='res '+(ok?'ok':'no');e.textContent=(ok?'✓ ':'✗ ')+msg};
+function sum(){
+  $('sum').innerHTML='';
+  [['녹음만',R.rec],['음성 인식만',R.sr],['녹음 + 인식 함께',R.both+(R.bothNote?' ('+R.bothNote+')':'')]].forEach(([k,v])=>{const li=document.createElement('li');li.textContent=k+': '+v;$('sum').appendChild(li)});
+}
+const pickType=()=>['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+
+function makeRecorder(stream,onDone){
+  const type=pickType(),chunks=[];
+  const mr=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:32000}:undefined);
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(chunks,{type:mr.mimeType||type});onDone(blob)};
+  mr.start(1000);return mr;
+}
+const kb=b=>Math.round(b.size/1024)+'KB';
+
+/* 1. 녹음만 */
+let aMr=null;
+$('a').onclick=async()=>{
+  if(aMr){aMr.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){setRes('aRes',false,'이 브라우저는 녹음을 지원하지 않아요.');R.rec='지원 안 함';sum();return}
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    aMr=makeRecorder(st,blob=>{
+      aMr=null;$('a').textContent='녹음 시작';$('a').classList.remove('stop');
+      const p=$('aPlay');p.src=URL.createObjectURL(blob);p.hidden=false;
+      const ok=blob.size>2000;setRes('aRes',ok,ok?'녹음됨 ('+kb(blob)+'). 재생해서 목소리가 들리는지 확인해 주세요.':'녹음 파일이 비어 있어요.');
+      R.rec=ok?'녹음됨 '+kb(blob)+' / '+(blob.type||'형식 미상'):'빈 파일';sum();
+    });
+    $('a').textContent='녹음 멈추기';$('a').classList.add('stop');
+  }catch(e){setRes('aRes',false,'마이크를 열지 못했어요: '+e.name);R.rec='실패 '+e.name;sum()}
+};
+
+/* 2. 인식만 */
+let bRec=null;
+function makeSR(out,onEnd){
+  const r=new SR();r.lang='ko-KR';r.continuous=true;r.interimResults=true;
+  let fin='',err='';
+  r.onresult=e=>{let tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else tmp+=t}out.textContent=(fin+tmp).trim()||'…'};
+  r.onerror=e=>{err=e.error};
+  r.onend=()=>onEnd(fin.trim()||out.textContent.replace('…','').trim(),err);
+  r.start();return r;
+}
+$('b').onclick=()=>{
+  if(bRec){bRec.stop();return}
+  if(!SR){setRes('bRes',false,'이 브라우저는 음성 인식을 지원하지 않아요.');R.sr='지원 안 함';sum();return}
+  $('bOut').textContent='듣는 중…';
+  try{
+    bRec=makeSR($('bOut'),(txt,err)=>{
+      bRec=null;$('b').textContent='인식 시작';$('b').classList.remove('stop');
+      const ok=!!txt;setRes('bRes',ok,ok?'인식됨':'인식된 글자가 없어요'+(err?' ('+err+')':''));
+      R.sr=ok?'인식됨: '+txt:'실패'+(err?' '+err:'');sum();
+    });
+    $('b').textContent='인식 멈추기';$('b').classList.add('stop');
+  }catch(e){setRes('bRes',false,'시작하지 못했어요: '+e.message);R.sr='실패 '+e.message;sum()}
+};
+
+/* 3. 함께 */
+let cMr=null,cRec=null,cTxt=null,cBlob=null,cErr='';
+function cFinish(){
+  if(cMr||cRec)return;
+  $('c').textContent='함께 시작';$('c').classList.remove('stop');
+  const recOk=cBlob&&cBlob.size>2000,srOk=!!cTxt;
+  const both=recOk&&srOk;
+  setRes('cRes',both,both?'둘 다 됨. 녹음을 재생해서 목소리가 끊기지 않고 들리는지 확인해 주세요.':(recOk?'녹음은 됐지만 인식이 안 됐어요':srOk?'인식은 됐지만 녹음이 비었어요':'둘 다 안 됐어요')+(cErr?' ('+cErr+')':''));
+  R.both=both?'둘 다 됨':recOk?'녹음만 됨':srOk?'인식만 됨':'둘 다 실패';
+  R.bothNote=(cBlob?'녹음 '+kb(cBlob):'녹음 없음')+(cTxt?', 인식: '+cTxt:'')+(cErr?', 오류: '+cErr:'');
+  sum();
+}
+$('c').onclick=async()=>{
+  if(cMr||cRec){if(cRec)cRec.stop();if(cMr)cMr.stop();return}
+  if(!SR||!window.MediaRecorder){setRes('cRes',false,'녹음이나 인식을 지원하지 않는 브라우저예요.');return}
+  cTxt=null;cBlob=null;cErr='';$('cPlay').hidden=true;$('cOut').textContent='듣는 중…';
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    cMr=makeRecorder(st,blob=>{cMr=null;cBlob=blob;const p=$('cPlay');p.src=URL.createObjectURL(blob);p.hidden=false;if(cRec)cRec.stop();cFinish()});
+  }catch(e){cErr='마이크 '+e.name;setRes('cRes',false,'마이크를 열지 못했어요: '+e.name);return}
+  try{
+    cRec=makeSR($('cOut'),(txt,err)=>{cRec=null;cTxt=txt;if(err)cErr=err;if(cMr)cMr.stop();cFinish()});
+  }catch(e){cErr='인식 시작 실패 '+e.message;cRec=null}
+  $('c').textContent='함께 멈추기';$('c').classList.add('stop');
+};
+
+$('copy').onclick=async()=>{
+  const t='[낭독 녹음 테스트 결과]\n기기: '+R.env+'\n1. 녹음만: '+R.rec+'\n2. 인식만: '+R.sr+'\n3. 함께: '+R.both+(R.bothNote?' ('+R.bothNote+')':'');
+  try{await navigator.clipboard.writeText(t);$('copyMsg').textContent='복사했어요.'}catch(e){$('copyMsg').textContent='복사가 안 되면 화면을 캡처해서 보내 주세요.'}
+};
+sum();
+}
+</script>
+</body>
+</html>
