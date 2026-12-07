@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="원장실">
+<meta name="theme-color" content="#fffdf8">
+<title>리틀하비투스 원장실</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2c2f36;--mute:#8a909c;--line:#ece7dc;--bg:#fffdf8}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Gowun Dodum',sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 48px}
+.brand{font:700 12px 'Gowun Batang',serif;letter-spacing:.2em;color:var(--mute)}
+h1{font:700 28px 'Gowun Batang',serif;margin:6px 0 4px}
+.today{color:var(--mute);font-size:14px}
+h2{font:700 15px 'Gowun Batang',serif;color:var(--mute);margin:28px 0 10px;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:6px;text-align:left;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 16px;min-height:104px;font:inherit;cursor:pointer;transition:transform .12s,border-color .12s}
+.tile:hover{transform:translateY(-2px);border-color:#d8cfbd}
+.tile:active{transform:scale(.98)}
+.ic{font-size:26px;line-height:1}
+.t{font:700 17px 'Gowun Batang',serif}
+.s{font-size:12.5px;color:var(--mute);line-height:1.4}
+.c1{background:#f3f8ff}.c2{background:#f2faf4}.c3{background:#fff7e6}.c4{background:#fbf3fb}.c5{background:#f6f6f6}
+.foot{margin-top:30px;color:var(--mute);font-size:12px;text-align:center}
+.foot button{font:inherit;color:var(--mute);background:none;border:0;text-decoration:underline;cursor:pointer}
+.lock{max-width:360px;margin:18vh auto 0;padding:0 18px;text-align:center}
+.lock input{width:100%;font:16px 'Gowun Dodum',sans-serif;padding:14px;border:1px solid var(--line);border-radius:14px;margin:18px 0 10px;background:#fff;text-align:center}
+.lock button{width:100%;font:700 16px 'Gowun Batang',serif;padding:14px;border:0;border-radius:14px;background:#2c2f36;color:#fff;cursor:pointer}
+.err{color:#c0392b;font-size:13px;min-height:18px;margin-top:8px}
+#view{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);z-index:5}
+#view.on{display:flex}
+.bar{display:flex;align-items:center;gap:10px;height:48px;padding:0 10px;padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line);background:var(--bg);flex:none}
+.bar button{font:700 15px 'Gowun Batang',serif;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+.bar b{font:700 16px 'Gowun Batang',serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar .sp{flex:1}
+#frame{flex:1;width:100%;border:0;background:#fff}
+</style>
+</head>
+<body>
+<div id="lock" class="lock" hidden>
+  <div class="brand">LITTLE HABITUS</div>
+  <h1>원장실</h1>
+  <form id="lf"><input id="pw" type="password" autocomplete="current-password" placeholder="원장실 열쇠"><button>열기</button></form>
+  <div class="err" id="err"></div>
+  <div class="today">이 기기에서 한 번만 입력하면 다음부터 바로 열려요.</div>
+</div>
+<div id="home" class="wrap" hidden>
+  <div class="brand">LITTLE HABITUS</div>
+  <h1>원장실</h1>
+  <div class="today" id="today"></div>
+  <div id="groups"></div>
+  <div class="foot"><button id="forget">이 기기에서 잠그기</button></div>
+</div>
+<div id="view">
+  <div class="bar"><button id="back">← 원장실</button><b id="vt"></b><span class="sp"></span><button id="reload" title="새로 고침">↻</button></div>
+  <iframe id="frame" allow="clipboard-write" title="앱"></iframe>
+</div>
+<script>
+{
+const BLOB={"s":"iEzvNEGKJTiXo3ObiheyGg==","i":"CnvE9QuUZwwLi9qp","d":"3G0L6L4gDkxij9BR/1F0Mdyudk1d+qar2xqJ9PU5Xg2tfmlz52AZBqG3zVoOpsNGl41F004BIY4NU/rOI2HFVpck3c57Nc3rY4nOFkvCu0pYwschzwajRQePzebad1aJyRCcuQ6X7+HUq1OJoq7GTXDpMoQNAFuUCTrG2alJs3hhuUBKU6h7R3+BOydmiDSLwAJ74bcnBKo7mU5UW+D4xzc7CjlHQwTuizcGfwUwRdj+d1jhE41/5fXTdCk4V3c4GTP1dnKDSKaengfRmAFa+DtiHV52uSde23MaEyLT67K63wMgQUbGmpFyvLwRLz+VKOvBcvLWAE5dmwVAj4oY6XhN2FyjESqk9QMhvjb8kkvPV+SAzwfFSq9BK10OM601s4XU1iZbj02ePmHSQ8AKHowcO1q8xV2Ar6dgbuiLUMADQb+mMhWeMxWDol/Iwl5imU2s2xL1eGtXA5NCnfiRePYjX+mC238iIwEXq91lF6YMDtfkmYPs0DvnuLv4zF3ig4sbFt/7etR9/bq+fgwh8tdWGGr8nDQacVMgodJ+B3tF1GNqXClQKfwAUdThanHzlD+RXUosDL35sComQicGzClEzhkT28YwTGOWNGgo/4thaBW7i5NKSBGsGoiVH6lzmuxqTTXJY4tx99vsnhc+bBb80WuysI6a/JBJz+KeInhutD0wJDcPl4LQ3JbomUr0mspCJcR4WTSIEOQSfgBWTWtuJ9NYoIIpMBy4uJdZZX8dqZykIoHms/K/nkfLsWEl+syHh9Ikt87hjPao51wSwcopT4L27IEq47YreKsakc3tVGngoYAfQ3CHgC50Ovveykd6yqn5Q/NhVWT6TPOVbhQB86lWYOG8QWoabiWxmR5qoRVLf7N+T7c3fp1FUrXiOSKt9eLHAOiH0CmeO1P+d7s2wr7uLqhy8Rlgp8vukO3IdrvrOb80M6cCVS1GSCIcSwNdNZyiTyvQGG1mgvhT42l/HzYQLKakhXf+Xj5Fu0RLi8bAjAgvOEp/vnZ3rWEFb3B7r6P9VzYRS0d73+M727g06/4O0IVHZb3OBoRPgXaT3kUA7V9k0g2u3UMCxtQST7i8XJCbgVE55zw4nYn4htRODB9+7lG31LhJJJ7HqtcnOnOMZ1k97i0C2+NGzEBFu57QsEGBWhgF+9aVfzeqeIl/3XAGiUxgcYvh0FlLznd934Sn/qdnSoDVpRzbGv3T4mlYDFaWyIVU9W2QaZDyVxJZEwBhm5DG+pSOaLBo6KOkRHJxaubs8j0xmUtomrp+sNSFRX4Nz+MEuCRtwljxYYOXbQJVJ7ycJwowxorSkhZ1A+JmPa6PigWiwwc35ABtqj2Fm3uJKA+pG45mmPDiXMpgdrZszvbma0nwX6nRAXFVNbRCTvSLxyzYu1mLyC7GK2tv7EnPuYAL1CkY2UTGB5Tpi2RU7/41zid/W0e0cW8ijFGpE2pNsL2M3kdxpO49xcG7oDW++9b2rfGEgRakz7ZuXs6Wwpy7ekEnWXvtX6EcPaYXHnHYm5euq8Vt0tjR95WPiQja8JykwZcveEbpT3gi3HgP37SgNb5kJ6w0oN5WKEN/LLX3nlgM/YV6+K9iZXjYcpPe5S0m6nPAQ8Mg+TEYShyisarfmDeRWQDm9YY74tXYYrliugJougfv+dCyFtupUZqSoZmSWnDcBa/LA0wRnn7UMQ/+op1detDwRZZn2B9uPiPY1RbZ2LUb03TTznZ2JoURbudyKR+axkmQs4vzIVsqK8EVf97VbAAcVCzQLzMpJJhmeuvG7YfNdwrgtgxZ5MpFb3y3rq0M+08jPNkyW+pX3MxQy82ch8Y78kcORy/hnJ3cRSIP0OQ1xNce8t+BvnHEvotiDZIqnEfu4HA6pj17B+bthCGUoOAQD7DRLEMdURGUHCl3vqu1Hckhbq3EzE6dI7DY2G7TG2zlGyWik0jmBxow8NLwWFfE/rT1U+GOhh6yrk6eWidf3TpBiX+UU+pqDu4lsan4nhN47LzzzUoEnzgp4Bft3CRhVNxOfVZzzPFrfmENgPNqTCQlbmyONza++nzThFj67Lc69j3HV4CGilxBy9Uz90TeQnDJkDCxAwPMqsP+5ezLqApGPtPWqX1UekxChReWaKzYiIGl0n79UDPtx5idDzwXHtKiEAeGHjTdaYWS7aPSEbv3mDB6Khxo+CARd0LaYsEgTYwejvzKbPLRzfjeb6snkLsTr2mTM+suN6g6Ae3hDe+u1D3g2DF7Rb5rO1faI/kzwa0WbvxMkW3lK4BAURGJ/ZXMbVzsfQvrVSShgAauKqSO8M73VTA/AqkSRd7zsKNzQGk2Tjdz/3+OPfNh6K19IUvc6KwC1iVZSYwjwCG9dzlQYAkNFo1+piU4olE6WzZoq+su51gmYHjP/hcOgbXyQoBkHi1SmpPNP0noO5DhD4c4pByZNFtxMpDVDXROFolUX4W0mxr+i0MtkkbWmpVXMsmXQpBD4F5STnsLC5edlA/ZXlvvH9I0/cqUd2ofTbbGfZEidASAR8btkhdja3BbatVPYCe5kZt+iex0lWDIiKhHTy7y5oL8W/fU1BPFzBQJEUikUqzXLz8FTfIiH58bgS0j5dCimwv3WciABIUscjKzxNzdybTgfjglbV7vfrOh66YRc5tJf1mG/wgCGqLIEEYzPG15ujLleUnJBXJQr2vwZMLEra7dDp/zjJlIokd6MEgIap8MIfKhs3xeSlo7RZNMSgiwH4gAPVuerfWdNuY3Lgo1JKvIcD1vdi6aOMlifsHhepyMKhQ="};
+const KEY='lh-office-key';
+const $=id=>document.getElementById(id);
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let groups=[];
+async function open(pass){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(BLOB.s),iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(BLOB.i)},key,b64(BLOB.d));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function render(){
+  $('lock').hidden=true;$('home').hidden=false;
+  $('groups').innerHTML=groups.map((g,gi)=>'<h2>'+esc(g.h)+'</h2><div class="grid">'+g.items.map((x,i)=>{
+    const inner='<span class="ic">'+esc(x.ic)+'</span><span class="t">'+esc(x.t)+'</span><span class="s">'+esc(x.s)+'</span>';
+    return x.app?'<button class="tile '+esc(x.c)+'" data-g="'+gi+'" data-i="'+i+'">'+inner+'</button>'
+               :'<a class="tile '+esc(x.c)+'" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+inner+'</a>';
+  }).join('')+'</div>').join('');
+}
+function show(x,push){
+  $('vt').textContent=x.t;
+  $('frame').src='https://script.google.com/macros/s/'+x.app+'/exec'+(x.q||'');
+  $('view').classList.add('on');document.body.style.overflow='hidden';
+  if(push)history.pushState({app:1},'');
+}
+function hide(){
+  $('view').classList.remove('on');document.body.style.overflow='';
+  $('frame').src='about:blank';
+}
+$('groups').addEventListener('click',e=>{
+  const b=e.target.closest('button.tile');if(!b)return;
+  show(groups[b.dataset.g].items[b.dataset.i],true);
+});
+$('back').addEventListener('click',()=>{if(history.state&&history.state.app)history.back();else hide();});
+$('reload').addEventListener('click',()=>{const f=$('frame');const u=f.src;f.src='about:blank';setTimeout(()=>{f.src=u},50);});
+window.addEventListener('popstate',()=>{if($('view').classList.contains('on'))hide();});
+$('lf').addEventListener('submit',async e=>{
+  e.preventDefault();$('err').textContent='';
+  const p=$('pw').value.trim();
+  try{groups=await open(p);try{localStorage.setItem(KEY,p)}catch(_){}render();}
+  catch(_){$('err').textContent='열쇠가 맞지 않아요.';}
+});
+$('forget').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(_){}groups=[];$('home').hidden=true;$('lock').hidden=false;$('pw').value='';});
+try{const d=new Date();$('today').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]+'요일';}catch(_){}
+(async()=>{
+  let p=null;try{p=localStorage.getItem(KEY)}catch(_){}
+  if(p){try{groups=await open(p);render();return;}catch(_){}}
+  $('lock').hidden=false;
+})();
+}
+</script>
+</body>
+</html>
