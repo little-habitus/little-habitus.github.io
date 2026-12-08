@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나눗셈 세로셈 따라하기</title>
+<meta name="claude:search" content="두 자리 수 ÷ 한 자리 수 나눗셈을 세로셈으로 푸는 순서를 숫자 없이 빈칸 틀과 색깔, 화살표로 한 단계씩 보여 주는 수업용 안내 화면입니다. 정해진 시간마다 자동으로 다음 단계로 넘어가며, 아이들은 자기 공책의 문제를 화면 순서대로 따라 풉니다. 나누기, 곱하기, 빼기, 내리기 순서와 받아내림, 나머지 확인, 검산까지 안내합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 교실 칠판 옆 TV에 띄우는 다정하고 또렷한 안내
+   IDEA: 공책 한 장 위에 그린 나눗셈 세로셈 빈칸 틀
+   PICTURE: 크게 그린 세로셈 틀 자체 — 지금 볼 칸은 색 테두리, 쓸 칸은 노란 '여기!'
+   COLOUR/TYPE: 크림 바탕, 십=파랑 일=주황 몫=분홍 나누는 수=초록 / 데몽고딕(없으면 Jua)
+   LAYOUT: 왼쪽 큰 틀, 오른쪽 단계 설명·순서 막대, 아래 진행 막대와 버튼 */
+:root{color-scheme:light dark;--bg:light-dark(#fff7ea,#1f2230);--ink:light-dark(#333344,#f3eee6);--card:light-dark(#ffffff,#2b2f40);--line:light-dark(#eadfcb,#3c4157);--ten:#4a7bd0;--one:#f08a3c;--q:#e5527a;--dv:#4fa872;--here:#f2b600;--soft:light-dark(#77708a,#b9b3c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;word-break:keep-all;background:var(--bg);color:var(--ink);font:17px/1.55 Demong,Jua,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px max(3vw,14px) 0}
+.top h1{font-size:clamp(24px,3vw,36px);line-height:1.1;margin:0;font-weight:400}
+.top .brand{margin-left:auto;color:var(--ten);font-size:15px}
+.phases{display:flex;gap:6px;flex-wrap:wrap;padding:10px max(3vw,14px) 0}
+.ph{padding:6px 14px;border-radius:99px;background:var(--card);border:2px solid var(--line);color:var(--soft);font-size:17px}
+.ph.on{color:#fff;border-color:transparent}
+.ph.round{margin-left:auto;background:transparent;border-style:dashed}
+</style>
+<header class="top">
+  <h1>나눗셈 세로셈 따라하기 <span style="font-size:.6em;color:var(--soft)">두 자리 수 ÷ 한 자리 수</span></h1>
+  <span class="brand">LITTLE HABITUS 리틀하비투스</span>
+</header>
+<nav class="phases" id="phases" aria-label="계산 순서"></nav>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(12px,2vw,28px);padding:12px max(3vw,14px)}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.paper{background:#fff;border-radius:28px;border:3px solid #eadfcb;box-shadow:0 6px 0 #eadfcb;padding:8px;
+  background-image:linear-gradient(#f3ede2 1px,transparent 1px),linear-gradient(90deg,#f3ede2 1px,transparent 1px);background-size:28px 28px}
+.paper svg{display:block;width:100%;height:auto;max-height:72vh;margin:auto;font-family:Demong,Jua,sans-serif}
+.box rect{fill:#fff;stroke:#cfc6b6;stroke-width:3;stroke-dasharray:9 7;transition:fill .3s,stroke .3s}
+.box text.here{opacity:0;fill:#b88a00;font-size:28px;text-anchor:middle;dominant-baseline:central}
+.box path.scr{opacity:0;fill:none;stroke-width:6;stroke-linecap:round}
+.box.done rect{stroke-dasharray:none;stroke-width:3}
+.box.done path.scr{opacity:.85}
+.box.look rect{stroke-dasharray:none;stroke-width:7;animation:pulse 1.2s ease-in-out infinite}
+.box.write rect{fill:#fff2b3;stroke:var(--here);stroke-dasharray:none;stroke-width:7;animation:pulse 1s ease-in-out infinite}
+.box.write text.here{opacity:1}
+@keyframes pulse{50%{stroke-opacity:.35}}
+.r-dv.done rect{fill:#e2f3e8;stroke:var(--dv)}.r-dv.look rect{stroke:var(--dv)}.r-dv .scr{stroke:var(--dv)}
+.r-t.done rect{fill:#e0eafb;stroke:#9db7e6}.r-t.look rect{stroke:var(--ten)}.r-t .scr{stroke:var(--ten)}
+.r-o.done rect{fill:#ffe9d6;stroke:#f4b98b}.r-o.look rect{stroke:var(--one)}.r-o .scr{stroke:var(--one)}
+.r-q.done rect{fill:#fde1ea;stroke:#f0a3b9}.r-q.look rect{stroke:var(--q)}.r-q .scr{stroke:var(--q)}
+.r-k .scr{stroke:#555}.r-k.done rect{fill:#f1eeea;stroke:#c9c1b5}.r-k.look rect{stroke:#7a5bc0}
+.ln{stroke:#333;stroke-width:6;stroke-linecap:round;stroke-dasharray:300;stroke-dashoffset:300;transition:stroke-dashoffset .8s}
+.ln.on{stroke-dashoffset:0}
+.ar{fill:none;stroke:var(--q);stroke-width:5;stroke-dasharray:12 9;opacity:0;transition:opacity .3s}
+.ar.on{opacity:1;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-21}}
+.ar2{fill:none;stroke:#7a5bc0;stroke-width:5;stroke-dasharray:12 9;animation:flow 1s linear infinite}
+.cmp{opacity:0;transition:opacity .3s}.cmp.on{opacity:1}
+.lab{opacity:0;font-size:26px;fill:var(--q);transition:opacity .3s}.lab.on{opacity:1}
+</style>
+<main class="main">
+<div class="paper">
+<svg viewBox="135 45 655 815" role="img" aria-label="나눗셈 세로셈 빈칸 틀">
+  <defs>
+    <marker id="hd" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e5527a"/></marker>
+  </defs>
+  <rect x="342" y="58" width="116" height="742" rx="24" fill="#4a7bd0" opacity=".08"/>
+  <rect x="462" y="58" width="116" height="742" rx="24" fill="#f08a3c" opacity=".08"/>
+  <rect x="345" y="812" width="110" height="38" rx="19" fill="#4a7bd0"/><text x="400" y="832" fill="#fff" font-size="22" text-anchor="middle" dominant-baseline="central">십의 자리</text>
+  <rect x="465" y="812" width="110" height="38" rx="19" fill="#f08a3c"/><text x="520" y="832" fill="#fff" font-size="22" text-anchor="middle" dominant-baseline="central">일의 자리</text>
+  <path d="M262,190 C298,214 298,296 262,322" fill="none" stroke="#333" stroke-width="7" stroke-linecap="round"/>
+  <path d="M262,190 H592" stroke="#333" stroke-width="7" stroke-linecap="round"/>
+  <g id="boxes"></g>
+  <line id="minus1" class="ln" x1="292" y1="375" x2="322" y2="375"/>
+  <line id="l1" class="ln" x1="330" y1="436" x2="592" y2="436"/>
+  <line id="minus2" class="ln" x1="292" y1="615" x2="322" y2="615"/>
+  <line id="l2" class="ln" x1="330" y1="676" x2="592" y2="676"/>
+  <path id="a-qt" class="ar" marker-end="url(#hd)" d="M344,250 C304,226 304,150 340,124"/>
+  <path id="a-qo" class="ar" marker-end="url(#hd)" d="M576,250 C616,226 616,150 580,124"/>
+  <path id="a-mul1" class="ar" marker-end="url(#hd)" d="M210,312 C222,372 290,384 340,377"/>
+  <path id="a-mul2" class="ar" marker-end="url(#hd)" d="M206,314 C206,560 280,618 340,616"/>
+  <path id="a-bring" class="ar" marker-end="url(#hd)" d="M578,262 C652,300 652,450 582,494"/>
+  <g id="cmp1" class="cmp"><path class="ar2" d="M342,496 C262,496 214,430 204,330"/><circle cx="242" cy="452" r="24" fill="#7a5bc0"/><text x="242" y="452" fill="#fff" font-size="30" text-anchor="middle" dominant-baseline="central">&lt;</text></g>
+  <g id="cmp2" class="cmp"><path class="ar2" d="M462,742 C260,760 196,560 200,330"/><circle cx="228" cy="610" r="24" fill="#7a5bc0"/><text x="228" y="610" fill="#fff" font-size="30" text-anchor="middle" dominant-baseline="central">&lt;</text></g>
+  <text id="lab-div" class="lab" x="200" y="350" text-anchor="middle" fill="#4fa872" style="fill:#4fa872">나누는 수</text>
+  <text id="lab-dvd" class="lab" x="604" y="255" dominant-baseline="central">← 나누어지는 수</text>
+  <text id="lab-q" class="lab" x="604" y="120" dominant-baseline="central">← 몫</text>
+  <text id="lab-new" class="lab" x="604" y="495" dominant-baseline="central">← 새로운 수</text>
+  <text id="lab-rem" class="lab" x="604" y="735" dominant-baseline="central">← 나머지</text>
+</svg>
+</div>
+
+<style>
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:clamp(16px,2.2vw,26px)}
+.stepno{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:18px}
+.stepno b{display:inline-grid;place-items:center;min-width:44px;height:44px;border-radius:50%;color:#fff;font-weight:400;font-size:22px}
+.say{font-size:clamp(24px,2.5vw,34px);line-height:1.35;margin:10px 0 0;text-wrap:balance}
+.tip{margin-top:12px;padding:12px 16px;border-radius:18px;background:light-dark(#fff6dc,#3a3524);font-size:clamp(17px,1.5vw,20px);line-height:1.5}
+.tip+.tip{background:light-dark(#eef4ff,#28324a)}
+.chip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:clamp(18px,1.7vw,24px)}
+.tk{padding:5px 12px;border-radius:12px;color:#fff;white-space:nowrap}
+.tk.here{background:#fff2b3;color:#8a6700;border:3px dashed var(--here)}
+.list{display:grid;gap:4px;max-height:30vh;overflow:auto;padding:4px}
+.li{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:12px;border:0;background:none;color:var(--soft);text-align:left;cursor:pointer;min-height:40px;font-size:16px}
+.li.on{background:light-dark(#fff2b3,#4a4126);color:var(--ink)}
+.li.past{color:var(--ink);opacity:.75}
+.li i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-size:14px;flex:none}
+</style>
+<section class="side">
+  <div class="card" aria-live="polite">
+    <div class="stepno"><b id="num">1</b><span id="stitle"></span></div>
+    <p class="say" id="say"></p>
+    <div class="chip" id="chip"></div>
+    <div id="tips"></div>
+  </div>
+  <div class="card listcard" style="padding:12px">
+    <div class="list" id="list"></div>
+  </div>
+</section>
+</main>
+
+<style>
+.bar{position:sticky;bottom:0;background:var(--bg);padding:10px max(3vw,14px) 14px;border-top:2px solid var(--line)}
+.prog{height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--one),var(--q));border-radius:9px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.btn{min-height:48px;padding:0 18px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-size:19px}
+.btn:focus-visible,select:focus-visible,.li:focus-visible{outline:3px solid var(--ten);outline-offset:2px}
+.btn.pri{background:var(--q);border-color:var(--q);color:#fff;min-width:130px}
+.left{margin-left:auto;color:var(--soft);font-size:17px}
+select{min-height:48px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font-size:17px}
+</style>
+<style>
+.more{display:contents}.gear{display:none}
+@media(max-width:600px){
+ .top{padding-top:10px}.top h1{font-size:22px}.top h1 span{display:block;font-size:14px}.top .brand{font-size:12px;margin-left:0}
+ .phases,.modes{padding-top:6px}.phases>span:not(.ph){display:none}.ph{padding:3px 9px;font-size:14px}.md{min-height:38px;padding:0 12px;font-size:15px}.modes small{display:none}
+ .main{padding:8px 10px;gap:8px}
+ .paper{border-radius:18px;padding:4px}.paper svg{max-height:44vh}
+ .card{border-radius:18px;padding:12px 14px}.say{font-size:21px;margin-top:6px}.tip{font-size:15px;padding:8px 12px;margin-top:8px}
+ .chip{font-size:16px;margin-top:8px}.stepno{font-size:15px}.stepno b{min-width:36px;height:36px;font-size:18px}
+ .listcard{display:none!important}
+ .bar{padding:8px 10px 10px}.ctl{gap:6px;margin-top:8px;flex-wrap:nowrap}
+ .ctl .btn{min-height:46px;padding:0 10px;font-size:17px;flex:1}.ctl .btn.pri{min-width:0;flex:1.4}
+ .gear{display:inline-block}.left{display:none}
+ .more{display:none}.more.open{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:8px}
+ .more.open .btn{flex:none}.ctlwrap{flex-wrap:wrap!important}
+ .big{font-size:64px}
+}
+</style>
+<footer class="bar">
+  <div class="prog"><i id="pg"></i></div>
+  <div class="ctl ctlwrap">
+    <button class="btn" id="prev">◀ 이전</button>
+    <button class="btn pri" id="play">▶ 시작</button>
+    <button class="btn" id="next">다음 ▶</button>
+    <button class="btn gear" id="gear" aria-expanded="false">설정</button>
+    <div class="more" id="more"><button class="btn" id="reset">처음부터</button>
+    <label>단계 간격 <select id="speed"><option value="10">10초</option><option value="15">15초</option><option value="20" selected>20초</option><option value="30">30초</option><option value="45">45초</option><option value="0">직접 넘기기</option></select></label>
+    <button class="btn" id="snd" aria-pressed="true">소리 켜짐</button>
+    <button class="btn" id="fs">전체 화면</button></div>
+    <span class="left" id="left"></span>
+  </div>
+</footer>
+
+<script>
+{
+const C={t:'#4a7bd0',o:'#f08a3c',q:'#e5527a',dv:'#4fa872',k:'#7a5bc0',g:'#8a8396'};
+// boxes: id, x, y, role
+const BX=[['b-div',200,255,'dv'],['b-dt',400,255,'t'],['b-do',520,255,'o'],['b-qt',400,120,'q'],['b-qo',520,120,'q'],
+ ['b-r1t',400,375,'t'],['b-r2t',400,495,'t'],['b-r2o',520,495,'o'],['b-r3t',400,615,'t'],['b-r3o',520,615,'o'],['b-r4o',520,735,'o']];
+const g=document.getElementById('boxes');
+g.innerHTML=BX.map(([id,x,y,r])=>`<g class="box r-${r}" id="${id}"><rect x="${x-46}" y="${y-46}" width="92" height="92" rx="16"/>
+<path class="scr" d="M${x-24},${y+6} c8,-22 14,-22 18,0 s10,22 18,0 s10,-22 16,0"/><text class="here" x="${x}" y="${y}">여기!</text></g>`).join('');
+const T={div:['나누는 수',C.dv],dt:['십의 자리 수',C.t],do:['일의 자리 수',C.o],dvd:['나누어지는 수',C.t],q:['몫',C.q],qt:['몫의 십의 자리',C.q],qo:['몫의 일의 자리',C.q],
+ prod:['곱한 수',C.g],diff:['뺀 수',C.k],nw:['새로운 수',C.k],rem:['나머지',C.q],here:['여기!','']};
+const chip=s=>s.split(' ').map(w=>{const m=w.match(/^\{(\w+)\}$/);if(!m)return `<span>${w}</span>`;const [t,c]=T[m[1]];
+ return m[1]==='here'?`<span class="tk here">${t}</span>`:`<span class="tk" style="background:${c}">${t}</span>`}).join('');
+const PH={준비:'#8a8396',나누기:C.q,곱하기:C.t,빼기:C.o,확인:C.k,내리기:C.dv,답:C.q,검산:C.dv};
+const R={0:'준비',1:'1바퀴 · 십의 자리',2:'2바퀴 · 일의 자리',3:'마무리'};
+const S=[
+ {ph:'준비',r:0,t:'문제 쓰기',say:'나누어지는 수와 나누는 수를 확인하고, 자리에 맞게 쓰세요.',
+  tips:['나누는 수는 밖(왼쪽 초록 칸), 나누어지는 수는 안에 써요.','나누어지는 수의 십의 자리 숫자는 파란 칸, 일의 자리 숫자는 주황 칸에 써요.'],
+  write:['b-div','b-dt','b-do'],lab:['lab-div','lab-dvd']},
+ {ph:'나누기',r:1,t:'십의 자리 나누기',say:'나누어지는 수의 십의 자리 숫자를 보세요. 나누는 수가 몇 번 들어갈 수 있는지 생각해 보세요.',
+  chip:'{div} × ? ≤ {dt}',tips:['나누는 수의 구구단을 떠올려요. 십의 자리 수보다 크지 않은 곱 중에서 가장 큰 것을 찾아요.',
+  '십의 자리 수가 나누는 수보다 작으면? 몫의 십의 자리는 비워 두고, 두 자리 수 전체를 나누는 수로 나눠요.'],look:['b-dt','b-div']},
+ {ph:'나누기',r:1,t:'몫 쓰기 (십의 자리)',say:'찾은 수를 몫의 십의 자리에 쓰세요.',
+  tips:['나누어지는 수의 십의 자리 숫자 바로 위 칸이에요. 자리를 꼭 맞춰요!'],look:['b-dt'],write:['b-qt'],ar:['a-qt'],lab:['lab-q']},
+ {ph:'곱하기',r:1,t:'곱하기',say:'나누는 수 × 몫을 계산해서, 십의 자리 숫자 바로 아래에 쓰세요.',chip:'{div} × {qt} = {here}',
+  tips:['곱한 수도 십의 자리 칸에 맞춰 써요.'],look:['b-div','b-qt'],write:['b-r1t'],ar:['a-mul1']},
+ {ph:'빼기',r:1,t:'빼기',say:'빼기 표시(−)와 가로선을 긋고, 십의 자리 수에서 곱한 수를 빼세요.',chip:'{dt} − {prod} = {here}',
+  tips:['뺀 값은 그 바로 아래, 십의 자리 칸에 써요.'],look:['b-dt','b-r1t'],write:['b-r2t'],ln:['minus1','l1']},
+ {ph:'확인',r:1,t:'확인하기',say:'뺀 수가 나누는 수보다 작은지 확인하세요.',chip:'{diff} < {div} ?',
+  tips:['작으면 잘한 거예요!','나누는 수와 같거나 더 크면, 몫을 1 크게 고친 다음 다시 곱하고 빼요.'],look:['b-r2t','b-div'],cmp:['cmp1']},
+ {ph:'내리기',r:1,t:'내리기',say:'나누어지는 수의 일의 자리 숫자를 그대로 아래로 내려 쓰세요.',
+  tips:['뺀 수 옆, 일의 자리 칸에 써요.','남은 십은 일 10개로 바뀌어서 내린 수와 합쳐져요. 이게 받아내림이에요!'],look:['b-do'],write:['b-r2o'],ar:['a-bring']},
+ {ph:'내리기',r:1,t:'새로운 수 읽기',say:'뺀 수와 내린 수가 만나 새로운 수가 되었어요. 두 칸을 한 수로 읽어 보세요.',
+  tips:['왼쪽 칸이 십, 오른쪽 칸이 일이에요.','뺀 수가 0이면 내린 수만 남아요. 한 자리 수가 돼요.'],look:['b-r2t','b-r2o'],lab:['lab-new']},
+ {ph:'나누기',r:2,t:'다시 나누기',say:'새로운 수에 나누는 수가 몇 번 들어갈 수 있는지 생각해 보세요.',chip:'{div} × ? ≤ {nw}',
+  tips:['구구단에서 새로운 수보다 크지 않은 곱 중 가장 큰 것을 찾아요.','새로운 수가 나누는 수보다 작으면 0번이에요!'],look:['b-r2t','b-r2o','b-div']},
+ {ph:'나누기',r:2,t:'몫 쓰기 (일의 자리)',say:'찾은 수를 몫의 일의 자리에 쓰세요.',
+  tips:['나누어지는 수의 일의 자리 숫자 바로 위 칸이에요.','0이 나와도 빈칸으로 두지 말고 꼭 0을 써요!'],look:['b-do'],write:['b-qo'],ar:['a-qo']},
+ {ph:'곱하기',r:2,t:'곱하기',say:'나누는 수 × 몫을 계산해서, 새로운 수 바로 아래에 쓰세요.',chip:'{div} × {qo} = {here}',
+  tips:['일의 자리는 일의 자리끼리 줄을 맞춰요.','곱이 한 자리 수면 일의 자리 칸에만 써요.'],look:['b-div','b-qo'],write:['b-r3t','b-r3o'],ar:['a-mul2']},
+ {ph:'빼기',r:2,t:'빼기',say:'빼기 표시(−)와 가로선을 긋고, 새로운 수에서 곱한 수를 빼세요.',chip:'{nw} − {prod} = {here}',
+  tips:['뺀 값은 일의 자리 칸에 맞춰 써요.'],look:['b-r2t','b-r2o','b-r3t','b-r3o'],write:['b-r4o'],ln:['minus2','l2']},
+ {ph:'확인',r:2,t:'나머지 확인',say:'마지막에 남은 수가 나누는 수보다 작은지 확인하세요. 이 수가 나머지예요!',chip:'{rem} < {div} ?',
+  tips:['작으면 잘한 거예요!','같거나 크면 몫을 1 크게 고쳐요.','남은 수가 0이면 나누어떨어진 거예요.'],look:['b-r4o','b-div'],cmp:['cmp2'],lab:['lab-rem']},
+ {ph:'답',r:3,t:'답 쓰기',say:'위의 두 칸이 몫, 맨 아래 남은 수가 나머지예요. 식으로 답을 쓰세요.',chip:'{dvd} ÷ {div} = {q} … {rem}',
+  tips:['"몫 … 나머지"는 "몫은 □, 나머지는 □"라고 읽어요.'],look:['b-qt','b-qo','b-r4o'],lab:['lab-q','lab-rem']},
+ {ph:'검산',r:3,t:'검산하기',say:'나누는 수 × 몫 + 나머지가 나누어지는 수와 같은지 확인해요!',chip:'{div} × {q} + {rem} = {dvd}',
+  tips:['같으면 정답이에요!','다르면 어느 단계에서 틀렸는지 처음부터 다시 살펴봐요.'],look:['b-div','b-qt','b-qo','b-r4o','b-dt','b-do']},
+];
+const $=id=>document.getElementById(id);
+const order=['나누기','곱하기','빼기','확인','내리기'];
+let cur=0,playing=false,t0=0,elapsed=0,raf=0,sound=true;
+try{const v=localStorage.getItem('divg-speed');if(v!==null)$('speed').value=v;sound=localStorage.getItem('divg-snd')!=='0'}catch(e){}
+const dur=()=>+$('speed').value;
+$('list').innerHTML=S.map((s,i)=>`<button class="li" data-i="${i}"><i style="background:${PH[s.ph]}">${i+1}</i>${s.ph} · ${s.t}</button>`).join('');
+let ac=null;
+function beep(){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),gn=ac.createGain();o.type='sine';
+ o.frequency.setValueAtTime(784,ac.currentTime);o.frequency.setValueAtTime(1047,ac.currentTime+.12);gn.gain.setValueAtTime(.18,ac.currentTime);
+ gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.6);o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+.6)}catch(e){}}
+function show(i){
+ cur=Math.max(0,Math.min(S.length-1,i));const s=S[cur];
+ const done=new Set(),lines=new Set();
+ S.slice(0,cur).forEach(p=>{(p.write||[]).forEach(b=>done.add(b));(p.ln||[]).forEach(l=>lines.add(l))});(s.ln||[]).forEach(l=>lines.add(l));
+ document.querySelectorAll('.box').forEach(b=>{b.classList.toggle('done',done.has(b.id));b.classList.toggle('look',(s.look||[]).includes(b.id));b.classList.toggle('write',(s.write||[]).includes(b.id))});
+ document.querySelectorAll('.ln').forEach(l=>l.classList.toggle('on',lines.has(l.id)));
+ document.querySelectorAll('.ar').forEach(a=>a.classList.toggle('on',(s.ar||[]).includes(a.id)));
+ document.querySelectorAll('.cmp').forEach(c=>c.classList.toggle('on',(s.cmp||[]).includes(c.id)));
+ document.querySelectorAll('.lab').forEach(l=>l.classList.toggle('on',(s.lab||[]).includes(l.id)));
+ $('num').textContent=cur+1;$('num').style.background=PH[s.ph];$('stitle').textContent=`${s.ph} · ${s.t}`;
+ $('say').textContent=s.say;$('chip').innerHTML=s.chip?chip(s.chip):'';
+ $('tips').innerHTML=(s.tips||[]).map(x=>`<div class="tip"></div>`).join('');
+ [...$('tips').children].forEach((d,k)=>d.textContent=s.tips[k]);
+ $('phases').innerHTML=order.map(p=>`<span class="ph${s.ph===p?' on':''}" style="${s.ph===p?'background:'+PH[p]:''}">${p}</span>`).join('<span style="align-self:center;color:var(--soft)">→</span>')+`<span class="ph round">${R[s.r]}</span>`;
+ document.querySelectorAll('.li').forEach((b,k)=>{b.classList.toggle('on',k===cur);b.classList.toggle('past',k<cur)});
+ const on=document.querySelector('.li.on'),L=$('list');if(on&&L.scrollHeight>L.clientHeight)L.scrollTop=on.offsetTop-L.offsetTop-L.clientHeight/2;
+ elapsed=0;t0=performance.now();tick();
+}
+function tick(){
+ cancelAnimationFrame(raf);const D=dur();
+ if(playing&&D>0){elapsed=(performance.now()-t0)/1000;
+  if(elapsed>=D){if(cur<S.length-1){show(cur+1);beep();return}else{setPlay(false);$('left').textContent='끝! 잘했어요';$('pg').style.width='100%';return}}
+  $('pg').style.width=(elapsed/D*100)+'%';$('left').textContent=`다음 단계까지 ${Math.ceil(D-elapsed)}초`;raf=requestAnimationFrame(tick)}
+ else{$('pg').style.width=D>0?(elapsed/D*100)+'%':((cur+1)/S.length*100)+'%';$('left').textContent=`${cur+1} / ${S.length} 단계`+(playing&&D===0?' · 다음 버튼으로 넘겨요':'')}
+}
+function setPlay(p){playing=p;$('play').textContent=p?'❚❚ 멈춤':'▶ 시작';t0=performance.now()-elapsed*1000;tick()}
+$('play').onclick=()=>{if(!playing&&cur===S.length-1&&elapsed>=dur())show(0);setPlay(!playing)};
+$('next').onclick=()=>{show(cur+1);beep()};$('prev').onclick=()=>show(cur-1);
+$('reset').onclick=()=>{setPlay(false);show(0)};
+$('speed').onchange=()=>{try{localStorage.setItem('divg-speed',$('speed').value)}catch(e){}t0=performance.now();elapsed=0;tick()};
+const sndUI=()=>{$('snd').textContent=sound?'소리 켜짐':'소리 꺼짐';$('snd').setAttribute('aria-pressed',sound)};
+$('snd').onclick=()=>{sound=!sound;sndUI();try{localStorage.setItem('divg-snd',sound?'1':'0')}catch(e){}};
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+$('list').onclick=e=>{const b=e.target.closest('.li');if(b)show(+b.dataset.i)};
+document.addEventListener('keydown',e=>{if(e.target.closest('select'))return;
+ if(e.key===' '){e.preventDefault();$('play').click()}else if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click()});
+sndUI();$('gear').onclick=()=>{const o=$('more').classList.toggle('open');$('gear').setAttribute('aria-expanded',o)};show(0);
+}
+</script>
+</body>
+</html>
