@@ -62,6 +62,20 @@ form.compose{border:1px solid var(--line);border-radius:18px;padding:14px;margin
 form.compose label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 form.compose input,form.compose textarea{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;font-size:16px;width:100%}
 form.compose textarea{min-height:110px;resize:vertical}
+.paste{border:2px dashed var(--line);border-radius:14px;padding:16px 12px;text-align:center;color:var(--mute);font-size:14px;background:#fff;cursor:pointer}
+.paste.on{border-color:#c9a14a;background:#fffaf0}
+.paste b{color:var(--ink,#2b2a28)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.thumbs .t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#eee}
+.thumbs .t img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs .t button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:15px;line-height:26px;padding:0}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0 2px}
+.gal button{aspect-ratio:1;border:0;padding:0;border-radius:10px;overflow:hidden;background:#efece6 center/cover no-repeat;cursor:zoom-in;font-size:12px;color:var(--mute)}
+#lb{position:fixed;inset:0;background:rgba(20,18,15,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:16px}
+#lb[hidden]{display:none}
+#lb img{max-width:100%;max-height:calc(100% - 70px);object-fit:contain;border-radius:6px;background:#fff}
+#lb .bar{display:flex;gap:10px;margin-top:12px}
+#lb .bar button,#lb .bar a{background:#fff;border:0;border-radius:999px;padding:9px 16px;font-size:15px;color:#2b2a28;text-decoration:none}
 .row2{display:flex;gap:8px;justify-content:flex-end}
 .err{color:var(--red);font-size:14px}
 .login{max-width:380px;margin:8vh auto 0;border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:12px}
@@ -104,6 +118,7 @@ form.compose textarea{min-height:110px;resize:vertical}
     </nav>
     <div class="bar"><span class="mute" id="fresh"></span><button class="ghost" id="writeBtn">✍️ 글쓰기</button></div>
     <form class="compose" id="compose" hidden></form>
+    <div id="lb" hidden role="dialog" aria-label="사진 크게 보기"><img alt=""><div class="bar"><button id="lbPrev" aria-label="이전 사진">‹</button><a id="lbSave" download="교무실자료.jpg">저장</a><button id="lbNext" aria-label="다음 사진">›</button><button id="lbClose">닫기</button></div></div>
     <div id="list"></div>
     <div class="foot">매일의 꾸준함이 쌓여 네 꿈이 되기를 · 리틀하비투스</div>
   </section>
@@ -165,7 +180,7 @@ function refresh(){
 }
 function act(req){
   if(S.busy)return;S.busy=true;req.token=S.token;
-  return call(req).then(function(r){S.busy=false;if(r&&!r.ok&&r.error!=='login'){alert(({empty:'내용을 써 주세요.',link:'링크는 https:// 로 시작해야 해요.',perm:'내가 쓴 글만 지울 수 있어요.'})[r.error]||'저장하지 못했어요. 다시 해 주세요.');return false}return apply(r)})
+  return call(req).then(function(r){S.busy=false;if(r&&!r.ok&&r.error!=='login'){alert(({empty:'내용을 써 주세요.',link:'링크는 https:// 로 시작해야 해요.',perm:'내가 쓴 글만 지울 수 있어요.',img:'사진 파일을 확인해 주세요.'})[r.error]||'저장하지 못했어요. 다시 해 주세요.');return false}return apply(r)})
   .catch(function(){S.busy=false;alert('연결이 안 돼요. 다시 해 주세요.');return false});
 }
 function start(){
@@ -245,9 +260,10 @@ function renderMat(){
   var ps=roots('material').sort(function(a,b){return b.ms-a.ms});
   if(!ps.length)return '<div class="empty">아직 공유된 자료가 없어요.</div>';
   return ps.map(function(p){
-    return '<article class="card"><div class="mat"><div class="ic">📄</div><div style="flex:1">'
+    return '<article class="card"><div class="mat"><div class="ic">'+((p.imgs||[]).length?'🖼️':'📄')+'</div><div style="flex:1">'
       +'<div class="title">'+esc(p.title||'자료')+'</div>'
       +(p.body?'<div class="body">'+linkify(p.body)+'</div>':'')
+      +galHtml(p)
       +(p.link?'<a class="open" href="'+esc(p.link)+'" target="_blank" rel="noopener">열기 ↗</a>':'')
       +metaLine(p)+'</div></div></article>';
   }).join('');
@@ -266,28 +282,48 @@ function openCompose(){
      +'<div class="mute" style="font-size:13px">쓴 선생님과 원장님만 볼 수 있어요.</div>';
   }else{
     h='<label>자료 이름<input name="title" maxlength="120" placeholder="예: 3학년 나눗셈 보충 프린트"></label>'
-     +'<label>드라이브 링크<input name="link" type="url" placeholder="https://drive.google.com/..."></label>'
+     +'<div class="paste" id="pasteZone" tabindex="0" role="button" aria-label="사진 붙여넣기 또는 고르기"><b>캡처한 사진을 여기에 붙여넣기</b> (Ctrl+V)<br>또는 눌러서 사진 고르기 · 여러 장 가능 (최대 '+MAXI+'장)</div>'
+     +'<input type="file" id="pickImg" accept="image/*" multiple hidden>'
+     +'<div class="thumbs" id="thumbs"></div>'
      +'<label>설명 (선택)<textarea name="body" maxlength="2000" style="min-height:70px"></textarea></label>'
-     +'<div class="mute" style="font-size:13px">드라이브에서 "링크가 있는 모든 사용자"로 공유해 둔 파일이어야 선생님들이 열 수 있어요.</div>';
+     +'<label>드라이브 링크 (선택)<input name="link" type="url" placeholder="https://drive.google.com/..."></label>';
   }
   h+='<div class="row2"><button type="button" class="ghost" id="cCancel">취소</button><button class="btn" type="submit">올리기</button></div>';
   f.innerHTML=h;f.hidden=false;f.dataset.type=t;
-  $('#cCancel').onclick=function(){f.hidden=true};
+  $('#cCancel').onclick=function(){f.hidden=true;S.pend=[]};
+  S.pend=[];
+  if(t==='material'){
+    var z=$('#pasteZone'),pk=$('#pickImg');
+    z.onclick=function(){pk.click()};
+    z.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pk.click()}};
+    pk.onchange=function(){addFiles([].slice.call(pk.files));pk.value=''};
+    z.ondragover=function(e){e.preventDefault();z.classList.add('on')};
+    z.ondragleave=function(){z.classList.remove('on')};
+    z.ondrop=function(e){e.preventDefault();z.classList.remove('on');addFiles([].slice.call(e.dataTransfer.files))};
+  }
   var first=f.querySelector('textarea,input[name=title]');if(first)first.focus();
 }
 $('#writeBtn').onclick=function(){var f=$('#compose');if(!f.hidden&&f.dataset.type===S.tab){f.hidden=true;return}openCompose()};
 $('#compose').addEventListener('submit',function(e){
   e.preventDefault();var f=e.target;var g=function(n){var el=f.querySelector('[name='+n+']');return el?el.value.trim():''};
   var req={a:'post',type:f.dataset.type,date:g('date'),title:g('title'),body:g('body'),link:g('link')};
-  if(req.type==='material'&&!req.link){alert('드라이브 링크를 넣어 주세요.');return}
+  if(req.type==='material'){
+    if(S.pending){alert('사진을 준비하고 있어요. 잠깐만 기다려 주세요.');return}
+    if(!S.pend.length&&!req.link){alert('사진을 붙여넣거나 드라이브 링크를 넣어 주세요.');return}
+    req.imgs=S.pend.map(function(x){return{type:x.type,data:x.url.split(',')[1]}});
+  }
   var b=f.querySelector('button[type=submit]');b.disabled=true;b.textContent='올리는 중…';
-  act(req).then(function(ok){b.disabled=false;b.textContent='올리기';if(ok)f.hidden=true});
+  act(req).then(function(ok){b.disabled=false;b.textContent='올리기';if(ok){f.hidden=true;S.pend=[]}});
 });
 document.addEventListener('click',function(e){
   var t=e.target.closest('nav button');
   if(t){S.tab=t.dataset.tab;$('#compose').hidden=true;render();return}
   var r=e.target.closest('[data-read]');
   if(r){r.disabled=true;r.textContent='저장 중…';act({a:'read',id:r.dataset.read});return}
+  var gb=e.target.closest('[data-gal]');
+  if(gb){openLb(gb.dataset.gal.split(','),+gb.dataset.i);return}
+  var rm=e.target.closest('[data-rm]');
+  if(rm){S.pend.splice(+rm.dataset.rm,1);drawThumbs();return}
   var d=e.target.closest('[data-del]');
   if(d){if(confirm('이 글을 지울까요?'))act({a:'del',id:d.dataset.del});return}
 });
@@ -297,6 +333,76 @@ document.addEventListener('submit',function(e){
   f.querySelector('button').disabled=true;
   act({a:'post',type:'reply',parent:f.dataset.reply,body:v});
 },true);
+/* ---- 사진 ---- */
+var MAXI=10;S.pend=[];S.pending=0;S.img={};S.loading={};
+function galHtml(p){
+  var ids=p.imgs||[];if(!ids.length)return'';
+  return '<div class="gal">'+ids.map(function(id,i){var u=S.img[id];return '<button data-gal="'+esc(ids.join(','))+'" data-i="'+i+'" data-fid="'+esc(id)+'" aria-label="사진 '+(i+1)+' 크게 보기"'+(u?' style="background-image:url('+u+')"':'')+'>'+(u?'':'불러오는 중')+'</button>'}).join('')+'</div>';
+}
+function loadImgs(){
+  var need=[].slice.call(document.querySelectorAll('[data-fid]')).map(function(b){return b.dataset.fid}).filter(function(id,i,a){return a.indexOf(id)===i&&!S.img[id]&&!S.loading[id]});
+  var run=function(){
+    var id=need.shift();if(!id)return;S.loading[id]=1;
+    call({a:'img',token:S.token,id:id}).then(function(r){
+      delete S.loading[id];
+      if(r&&r.ok){S.img[id]='data:'+r.type+';base64,'+r.data;document.querySelectorAll('[data-fid="'+id+'"]').forEach(function(b){b.style.backgroundImage='url('+S.img[id]+')';b.textContent=''})}
+      run();
+    }).catch(function(){delete S.loading[id];run()});
+  };
+  run();run();run();
+}
+var _render=render;render=function(){_render();loadImgs()};
+function shrink(file){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();fr.onerror=rej;
+    fr.onload=function(){
+      var im=new Image();im.onerror=rej;
+      im.onload=function(){
+        var M=1800,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,M/Math.max(w,h));
+        var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
+        var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+        res({type:'image/jpeg',url:c.toDataURL('image/jpeg',0.86)});
+      };
+      im.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+function addFiles(files){
+  files=files.filter(function(f){return /^image\//.test(f.type)});
+  if(!files.length)return;
+  var room=MAXI-S.pend.length-S.pending;
+  if(room<=0){alert('사진은 한 번에 '+MAXI+'장까지 올릴 수 있어요.');return}
+  if(files.length>room){alert(MAXI+'장까지만 넣을게요.');files=files.slice(0,room)}
+  S.pending+=files.length;drawThumbs();
+  files.forEach(function(f){shrink(f).then(function(o){S.pend.push(o)}).catch(function(){alert('사진 하나를 읽지 못했어요.')}).then(function(){S.pending--;drawThumbs()})});
+}
+function drawThumbs(){
+  var t=$('#thumbs');if(!t)return;
+  t.innerHTML=S.pend.map(function(x,i){return '<div class="t"><img src="'+x.url+'" alt="붙여넣은 사진 '+(i+1)+'"><button type="button" data-rm="'+i+'" aria-label="사진 '+(i+1)+' 빼기">×</button></div>'}).join('')
+   +(S.pending?'<div class="t" style="display:flex;align-items:center;justify-content:center;font-size:12px;color:#7b776f">준비 중…</div>':'');
+}
+document.addEventListener('paste',function(e){
+  var f=$('#compose');if(f.hidden||f.dataset.type!=='material')return;
+  var items=[].slice.call((e.clipboardData||{}).items||[]).filter(function(it){return it.kind==='file'&&/^image\//.test(it.type)});
+  if(!items.length)return;
+  e.preventDefault();addFiles(items.map(function(it){return it.getAsFile()}).filter(Boolean));
+});
+var LB={ids:[],i:0};
+function openLb(ids,i){LB.ids=ids;LB.i=i;showLb();$('#lb').hidden=false;$('#lbClose').focus()}
+function showLb(){
+  var id=LB.ids[LB.i],u=S.img[id];var im=$('#lb img');
+  im.src=u||'';im.alt='사진 '+(LB.i+1)+' / '+LB.ids.length;
+  $('#lbSave').href=u||'#';
+  $('#lbPrev').style.visibility=LB.i>0?'visible':'hidden';$('#lbNext').style.visibility=LB.i<LB.ids.length-1?'visible':'hidden';
+  if(!u)call({a:'img',token:S.token,id:id}).then(function(r){if(r&&r.ok){S.img[id]='data:'+r.type+';base64,'+r.data;if(LB.ids[LB.i]===id)showLb()}});
+}
+$('#lbClose').onclick=function(){$('#lb').hidden=true};
+$('#lbPrev').onclick=function(){if(LB.i>0){LB.i--;showLb()}};
+$('#lbNext').onclick=function(){if(LB.i<LB.ids.length-1){LB.i++;showLb()}};
+$('#lb').addEventListener('click',function(e){if(e.target.id==='lb')$('#lb').hidden=true});
+document.addEventListener('keydown',function(e){if($('#lb').hidden)return;if(e.key==='Escape')$('#lb').hidden=true;if(e.key==='ArrowLeft')$('#lbPrev').click();if(e.key==='ArrowRight')$('#lbNext').click()});
+
 setInterval(function(){if(document.visibilityState==='visible'&&$('#compose').hidden&&!document.activeElement.closest('form'))refresh()},60000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')refresh()});
 
