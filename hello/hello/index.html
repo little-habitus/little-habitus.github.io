@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리틀하비투스 학원 · 상담 전 안내</title>
+<meta name="description" content="리틀하비투스 학원 상담 전 안내 — 원장 인사, 교육 방향, 수업 과정, 수업 시간표, 상담 신청">
+<meta property="og:title" content="리틀하비투스 학원 · 상담 전 안내">
+<meta property="og:description" content="매일의 꾸준함이 쌓여 네 꿈이 되기를">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+:root{--bg:#fffdf9;--ink:#3d4150;--mute:#8a8d98;--line:#efe9df;--head:#4a4f63;
+--rose:#e8928a;--roseb:#fff0ec;--mint:#6dbb93;--mintb:#ecf7f1;--sky:#7f9fd3;--skyb:#eef3fb;--butter:#d9ad4a;--butterb:#fff7e3;--lav:#a08ac7;--lavb:#f4f0fa;
+--coral:var(--rose);--green:var(--mint);--blue:var(--sky);--navy:var(--head)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 'Gowun Dodum',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2,h3,h4{font-family:'Jua',sans-serif;font-weight:400;color:var(--head);margin:0}
+a{color:inherit}img{max-width:100%;display:block;height:auto}
+p{margin:0 0 14px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.in{max-width:1100px;margin:0 auto;padding:0 28px}
+section{padding:80px 0}
+.eyebrow{display:inline-block;font:15px 'Jua',sans-serif;color:var(--rose);background:var(--roseb);border-radius:999px;padding:4px 14px;margin-bottom:14px}
+h2{font-size:clamp(30px,4.2vw,42px);line-height:1.25;margin-bottom:22px}
+.lead{font-size:18px;color:#5d6170;max-width:820px;margin-bottom:26px}
+.lead b{font-family:'Jua',sans-serif;font-weight:400;color:var(--head)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* 상단 메뉴 */
+.nav{position:sticky;top:0;z-index:5;background:rgba(255,253,249,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;height:62px}
+.nav .in::-webkit-scrollbar{display:none}
+.nav b{flex:none;font:20px 'Jua',sans-serif;color:var(--head);margin-right:auto;padding-right:14px}
+.nav a{flex:none;text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px;color:#62677a;white-space:nowrap}
+.nav a:hover{background:var(--butterb)}
+.nav a.cta{background:var(--roseb);color:var(--rose)}
+
+/* 첫 화면 */
+.hero{background:linear-gradient(160deg,#fff7e3 0%,#fff0ec 55%,#eef3fb 100%);padding:64px 0 64px}
+.blob{display:none}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center}
+.hero small{font-size:17px;color:var(--mute)}
+.hero h1{font-size:clamp(44px,6.4vw,68px);line-height:1.1;margin:10px 0 4px}
+.hero h1 span{color:var(--butter)}
+.hero .en{font:clamp(22px,3vw,28px) 'Jua',sans-serif;color:#f1b3ab;margin-bottom:22px}
+.motto{display:inline-block;background:#fff;border-radius:16px;padding:10px 18px;font:19px 'Jua',sans-serif;color:var(--head);margin-bottom:22px;box-shadow:0 2px 10px rgba(200,170,120,.12)}
+.def{display:grid;gap:10px;margin-bottom:28px}
+.def div{background:rgba(255,255,255,.75);border-radius:16px;padding:12px 18px;font-size:15.5px;line-height:1.65}
+.def b{font:18px 'Jua',sans-serif;color:var(--head);margin-right:6px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:999px;text-decoration:none;font:18px 'Jua',sans-serif}
+.btn.pri{background:var(--rose);color:#fff}
+.btn.sec{background:#fff;color:var(--head)}
+.photo{border-radius:28px;overflow:hidden;border:10px solid #fff;box-shadow:0 14px 40px rgba(180,150,110,.18)}
+.photo img{width:100%;aspect-ratio:668/432;object-fit:cover}
+@media(max-width:820px){.hgrid{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+/* 첫 안내 */
+.intro{padding:56px 0}
+.intro .card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px 32px;font-size:17.5px;text-align:center}
+.intro .card b{color:var(--head)}
+
+/* 원장 인사 */
+.letter{background:var(--butterb)}
+.paper{background:#fff;border-radius:28px;padding:clamp(26px,5vw,56px);max-width:860px;margin:0 auto;box-shadow:0 2px 20px rgba(200,170,120,.10)}
+.paper h3{font-size:24px;margin:36px 0 12px}
+.paper h3::before{content:'🌱 '}
+.paper ul,.paper ol{margin:0 0 14px;padding-left:22px}
+.paper li{margin-bottom:6px}
+.note{background:var(--roseb);border-radius:18px;padding:18px 20px;margin:16px 0}
+.note b{color:#c46c63;font:19px 'Jua',sans-serif}
+.promise{background:var(--skyb);border-radius:22px;padding:22px 24px 8px;margin:28px 0}
+.promise h3{margin-top:0}.promise h3::before{content:'💛 '}
+.sig{text-align:right;font:22px 'Jua',sans-serif;color:var(--head);margin-top:26px}
+
+/* 교육 방향 */
+.prin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:8px 0 36px}
+.prin div{border-radius:22px;padding:22px;background:var(--butterb)}
+.prin div:nth-child(2){background:var(--roseb)}.prin div:nth-child(3){background:var(--mintb)}.prin div:nth-child(4){background:var(--skyb)}.prin div:nth-child(5){background:var(--lavb)}.prin div:nth-child(6){background:var(--roseb)}
+.prin i{font:normal 15px 'Jua',sans-serif;color:#fff;background:var(--rose);border-radius:999px;width:30px;height:30px;display:grid;place-items:center}
+.prin div:nth-child(1) i{background:var(--butter)}.prin div:nth-child(3) i{background:var(--mint)}.prin div:nth-child(4) i{background:var(--sky)}.prin div:nth-child(5) i{background:var(--lav)}
+.prin b{font:21px 'Jua',sans-serif;color:var(--head);display:block;margin:10px 0 4px}
+.prin span{font-size:15.5px;line-height:1.65;display:block;color:#5d6170}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fact{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 22px}
+.fact h3{font-size:20px;margin-bottom:8px}
+.fact ul{margin:0;padding:0;list-style:none;font-size:16px}
+.fact li{padding:6px 0;border-top:1px dashed var(--line)}.fact li:first-child{border:0}
+.fact li b{color:var(--head)}
+@media(max-width:820px){.prin{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:minmax(0,1fr)}}
+
+/* 수업 과정 */
+.course{background:var(--skyb)}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 28px;padding:6px;background:#fff;border-radius:999px;width:max-content;max-width:100%}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:transparent;font:18px 'Jua',sans-serif;color:#7a7f90}
+.tabs button[aria-selected=true]{background:var(--sky);color:#fff}
+.pane[hidden]{display:none}
+.road{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.st{background:#fff;border-radius:20px;padding:16px 12px;text-align:center;border-top:6px solid var(--c)}
+.st .n{font:14px 'Jua',sans-serif;color:#fff;background:var(--c);display:inline-block;border-radius:999px;padding:1px 12px;margin-bottom:8px}
+.st h4{font-size:17px;margin:2px 0}
+.st p{font-size:13px;line-height:1.55;color:var(--mute);margin:0 0 8px}
+.st hr{border:0;border-top:1px dashed var(--line);margin:8px 0}
+.st .k{font:12.5px 'Jua',sans-serif;color:var(--c)}
+.subj{display:inline-block;font:16px 'Jua',sans-serif;color:#fff;background:var(--c);border-radius:999px;padding:3px 16px;margin:8px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.cd{background:#fff;border-radius:20px;padding:20px;border-left:6px solid var(--c)}
+.cd b{font:20px 'Jua',sans-serif;color:var(--head);display:block;margin-bottom:4px}
+.cd span{font-size:15.5px;line-height:1.65;display:block;color:#5d6170}
+.routine{background:#fff;border-radius:22px;padding:20px 22px;margin:20px 0 26px}
+.routine h3{font-size:20px;margin-bottom:12px}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.flow span{background:var(--butterb);border-radius:14px;padding:10px 14px;font:16px 'Jua',sans-serif;color:var(--head);text-align:center}
+.flow i{font-style:normal;color:var(--butter);font-size:20px}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.strip button{flex:0 0 min(78%,640px);scroll-snap-align:start;border:0;padding:0;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 6px 20px rgba(110,140,190,.15)}
+.strip img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.gnav{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}
+.gnav div{display:flex;gap:8px}
+.gnav button{width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:var(--head);font-size:22px;box-shadow:0 2px 8px rgba(110,140,190,.15)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.box{background:#fff;border-radius:22px;padding:22px;border-top:6px solid var(--c)}
+.box h3{font-size:21px;margin-bottom:10px}
+.box ol{margin:0;padding-left:20px;font-size:15.5px;color:#5d6170}
+@media(max-width:820px){.road{grid-template-columns:repeat(2,minmax(0,1fr))}.cards,.three{grid-template-columns:minmax(0,1fr)!important}}
+
+/* 시간표 */
+.tt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;max-width:780px}
+.tt h3{font-size:28px;text-align:center;margin-bottom:4px}
+.tt h3 small{display:block;font:15px 'Gowun Dodum',sans-serif;color:var(--mute)}
+.col{display:grid;gap:10px;align-content:start}
+.slot{border-radius:20px;padding:16px 12px;text-align:center}
+.slot .tag{display:inline-block;font:18px 'Jua',sans-serif;color:#fff;border-radius:999px;padding:0 16px;margin-bottom:4px}
+.slot b{display:block;font:26px 'Jua',sans-serif;color:var(--head)}
+.slot span{font-size:14px;color:var(--mute)}
+.a .slot{background:var(--roseb)}.a .tag{background:#f0a49c}.a .slot:nth-child(odd){background:#fbf7f5}
+.b .slot{background:var(--skyb)}.b .tag{background:#98b2de}.b .slot:nth-child(odd){background:#f6f8fc}
+.slot .only{display:inline-block;background:#fbd9d4;color:#b0574e;border-radius:8px;padding:0 8px;font-size:13.5px;margin-top:2px}
+.tnote{margin-top:20px;background:var(--butterb);border-radius:18px;padding:16px 20px;font-size:16px;max-width:780px}
+
+/* 상담 신청 */
+.apply{background:var(--lavb)}
+.apply .eyebrow{color:var(--lav);background:#fff}
+.ag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:8px 0 26px}
+.ac{background:#fff;border-radius:24px;padding:26px;text-decoration:none;display:block;box-shadow:0 4px 18px rgba(160,138,199,.12)}
+.ac b{display:block;font:24px 'Jua',sans-serif;color:var(--head);margin-bottom:4px}
+.ac span{font-size:16px;display:block;margin-bottom:14px;color:#5d6170}
+.ac em{font-style:normal;display:inline-block;background:var(--lavb);color:var(--lav);border-radius:999px;padding:7px 16px;font:17px 'Jua',sans-serif}
+.contact{display:flex;flex-wrap:wrap;gap:10px 28px;font-size:17px;align-items:center}
+.contact b{font:20px 'Jua',sans-serif;color:var(--lav);margin-right:8px}
+@media(max-width:820px){.ag{grid-template-columns:minmax(0,1fr)}}
+
+.pg{background:#fff;border-radius:24px;padding:22px;margin-top:16px}
+.pg h3{font-size:22px;margin-bottom:14px}
+.pnote{font-size:15.5px;color:#5d6170;background:var(--butterb);border-radius:14px;padding:10px 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid button{border:0;padding:0;border-radius:14px;overflow:hidden;background:#f6f4ef;aspect-ratio:3/4}
+.grid img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
+.grid button:hover img{transform:scale(1.04)}
+.grid.books{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.grid.books button{aspect-ratio:4/3;background:#fff}.grid.books img{object-fit:contain}
+.kits{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:0 0 16px}
+.kits div{background:var(--skyb);border-radius:16px;padding:12px 14px}
+.kits b{font:18px 'Jua',sans-serif;color:var(--head);display:block}
+.kits span{font-size:14px;line-height:1.6;color:#5d6170;display:block}
+.gtip{font-size:14px;color:var(--mute);text-align:center;margin:14px 0 0}
+dialog img{max-height:80vh;object-fit:contain}
+@media(max-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.grid.books{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer{background:#fff;border-top:1px solid var(--line);text-align:center;padding:30px 16px;font-size:14px;color:var(--mute)}
+footer b{font:19px 'Jua',sans-serif;color:var(--head);display:block}
+dialog{border:0;padding:0;background:transparent;max-width:min(1200px,96vw);width:100%}
+dialog::backdrop{background:rgba(40,40,55,.8)}
+dialog img{width:100%;border-radius:14px;background:#fff}
+.dbar{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.dbar button{min-height:48px;min-width:48px;padding:0 18px;border-radius:999px;border:0;background:#fff;color:var(--head);font:18px 'Jua',sans-serif}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="바로가기"><div class="in"><b>리틀하비투스</b><a href="#hello">원장 인사</a><a href="#way">교육 방향</a><a href="#course">수업 과정</a><a href="#time">시간표</a><a class="cta" href="#apply">상담 신청</a></div></nav>
+
+<header class="hero">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="in hgrid">
+    <div>
+      <small>작은 꾸준함이 꿈이 되는 힘.</small>
+      <h1><span>리틀하비투스</span> 학원</h1>
+      <div class="en">Little Habitus</div>
+      <div class="motto">“매일의 꾸준함이 쌓여 네 꿈이 되기를”</div>
+      <div class="def">
+        <div><b>Little (작은)</b>거창한 훈련이나 단 한 번의 몰입이 아닌, 매일 스스로 책상에 앉고 한 문제를 끝까지 고민하는 ‘작은 학습 행동’</div>
+        <div><b>Habitus (습관)</b>타고난 재능이나 단기 성과가 아닌, 반복된 경험이 쌓여 만들어지는 ‘사고방식, 태도, 그리고 진짜 실력’</div>
+      </div>
+      <div class="btns"><a class="btn pri" href="#hello">원장 인사 읽기</a><a class="btn sec" href="#apply">상담 신청하기</a></div>
+    </div>
+    <div class="photo"><img src="img/room.jpg" alt="리틀하비투스 학원 교실 — 노란 아치형 문과 연두색 의자가 놓인 상담 공간" width="668" height="432"></div>
+  </div>
+</header>
+
+<section class="intro" aria-label="첫 안내">
+  <div class="in"><div class="card">
+    <p><b>안녕하세요. 리틀하비투스 학원입니다.</b><br>저희 교육원에 관심을 가지고 연락주셔서 감사합니다 💛</p>
+    <p>리틀하비투스는 아이마다 다른 속도와 이해 방식을 존중하는 <b>개별 진도 중심 수업</b>을 운영하고 있습니다.</p>
+    <p style="margin:0">처음 문의 주실 때 교육원에 대해 궁금해 하실 내용에 대해 안내를 돕기 위한 글이니 천천히 읽어보시기를 권해드립니다😊</p>
+  </div></div>
+</section>
+
+<section class="letter" id="hello">
+  <div class="in">
+    <div class="paper">
+      <div class="eyebrow">💌 원장 첫 인사</div>
+      <h2>리틀하비투스 원장 박유정입니다.</h2>
+      <p>소중한 아이의 교육을 위해 저희 교육원에 관심을 가져주셔서 진심으로 감사합니다.</p>
+      <p>방문 상담에 앞서, 리틀하비투스가 지향하는 교육의 방향과 운영 원칙을 먼저 공유드리고자 합니다. 긴 글이지만 아이와 저희 교육원의 철학이 잘 맞는지 확인해보시는 소중한 시간이 되길 바랍니다.</p>
+      <p>리틀하비투스는 초등학생을 대상으로 국어·수학을 중점적으로 지도하는 학원으로, 아이마다 다른 이해 속도와 학습 방식을 존중하는 <b>개별 진도 중심 수업</b>을 운영하고 있습니다.</p>
+
+      <h3>리틀하비투스 수업의 기본 방향</h3>
+      <ul>
+        <li>문제를 푸는 것보다 <b>왜 그렇게 되는지 설명할 수 있는 상태</b>를 목표로 합니다</li>
+        <li>아이의 작은 표정 변화와 반응까지도 살펴가며 섬세하게 난이도를 조절합니다</li>
+        <li>진도에 쫓기기보다 각자의 속도에 맞추어 학습을 소화해 낼 수 있도록 수업합니다</li>
+        <li>아이가 스스로 공부 흐름을 만들어갈 수 있도록 돕습니다</li>
+      </ul>
+
+      <h3>수업의 방향을 지키기 위한 ‘개별 진도’</h3>
+      <p>아이들은 같은 학년, 같은 교재를 사용하더라도 이해하는 지점과 어려워하는 부분이 모두 다릅니다.</p>
+      <p>저는 수업에서 진도를 빠르게 나가는 것보다 <b>아이가 이해한 상태로 다음 단계로 넘어가는 것</b>을 더 중요하게 봅니다.</p>
+      <p>그래서 리틀하비투스에서는 아이가 이해하지 못한 채 넘어가지 않도록 이해되지 않은 상태로 다음 단계로 넘기지 않고, 필요하면 설명을 멈추고 다시 풀어가며 충분히 이해되면 속도를 조절해 나가는 방식으로 수업합니다.</p>
+
+      <h3>리틀하비투스가 이렇게 운영되는 이유</h3>
+      <p>처음부터 많은 아이들을 받는 학원을 만들고 싶지는 않았습니다.</p>
+      <p>한 명, 한 명의 학생이 새로운 환경에 잘 적응하고, 기존 아이들의 흐름이 흔들리지 않도록 <b>유입 속도를 조절하며 운영해 왔습니다.</b> 이 기준은 지금도 변하지 않았으며, 앞으로도 변하지 않을 것 입니다.</p>
+      <div class="note"><b>🚫 초등 3학년 이상 신입생 입회 불가</b><br>리틀하비투스의 학습 철학은 단기간에 완성되지 않습니다. 저학년 때부터 함께 호흡하며 학습 습관을 쌓아 온 우리 아이들의 성장에만 온전히 집중하기 위해 내린 어려운 결정입니다.</div>
+
+      <h3>”여기는 아는 사람만 다닐 수 있나요?”</h3>
+      <p>종종 수업 문의하시며 이렇게 물어보시는 학부모님들이 계십니다. 이유인 즉, 검색해도 정보가 거의 없다. 홍보글 조차 찾기 힘들다.</p>
+      <p>교육원을 운영한지 햇수로 8년차입니다. 홍보라는 것을 한 적이 단 한번도 없습니다. 학원과 관련된 모든 일을 계획 할 때면, ‘계획을 실행하기 위한 시간’ vs ‘수업 연구와 수업계획을 위한 시간’ 둘 중 더 의미있고 가치있다고 생각하는 것을 우선 순위에 두고 진행 여부를 결정해왔습니다. 결과는 항상 후자이다 보니 그렇게 홍보는 뒷전이 된 지 8년째가 되었네요^^;</p>
+      <p>리틀하비투스는 학원의 수업 방식과 기준을 충분히 이해해주시는 학부모님 그리고 아이들과 함께 가는 것을 소중하게 생각합니다. 그래서 처음 문의 주실 때에도 이처럼 운영 방식과 수업에 대한 전반적인 안내를 미리 안내드리고 있습니다.</p>
+      <p>읽어보시고 “이런 방식이라면 우리 아이에게 맞겠다” 라고 느끼셨다면 편하게 문 두드려주세요😊</p>
+
+      <h3>저희 교육원 학부모님들은,</h3>
+      <ul>
+        <li>아이의 고유한 속도를 존중해 주십니다.</li>
+        <li>단기 성과보다 평생 가는 학습 습관을 소중히 여겨주십니다.</li>
+        <li>학원의 교육 기준과 방향을 신뢰하고 응원해 주십니다.</li>
+      </ul>
+      <p>리틀하비투스는 아이와 학부모 모두가 조급해지지 않아도 되는 공간이 되기를 바랍니다.</p>
+
+      <div class="promise">
+        <h3>학부모님께 드리는 약속</h3>
+        <ol>
+          <li>아이를 성적이나 결과만으로 평가하지 않겠습니다.</li>
+          <li>이해하지 못한 상태로 다음 진도를 나가는 타협은 하지 않겠습니다.</li>
+          <li>아이의 학습 과정과 변화를 놓치지 않고 아이가 정말 필요한 순간, 혹은 꼭 공유해야 할 유의미한 변화가 있을 때는 제가 먼저 깊이 있게 소통하겠습니다.</li>
+        </ol>
+      </div>
+
+      <h3 style="margin-top:28px">마지막으로</h3>
+      <p>아이의 공부는 어느 한 순간의 결과보다 <b>오래 쌓이는 과정</b>이 더 중요하다고 생각합니다. 그 과정이 흔들리지 않도록 같은 기준으로, 같은 방향으로 아이들을 만나고 있습니다.</p>
+      <p>아이의 공부가 부담이나 경쟁이 아니라 <b>차근차근 쌓아가는 과정</b>이 될 수 있도록 책임감을 가지고 함께하겠습니다.</p>
+      <div class="sig">감사합니다💛<br><small style="font-size:15px;color:var(--mute)">리틀하비투스 원장 박유정</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="way" id="way">
+  <div class="in">
+    <div class="eyebrow">✨ 교육 방향</div>
+    <h2>“작은 꾸준함으로 만들어가는<br>바른 학습 습관”</h2>
+    <div class="prin">
+      <div><i>1</i><b>기초 탄탄</b><span>가장 기초가 되는 부분부터 제일 탄탄하게 다져나갑니다.</span></div>
+      <div><i>2</i><b>공부 방법</b><span>무작정 외우는 것이 아니라 '공부하는 방법' 자체를 배웁니다.</span></div>
+      <div><i>3</i><b>학습 마인드</b><span>배움에 대한 긍정적인 태도와 마음가짐을 다집니다.</span></div>
+      <div><i>4</i><b>정확한 이해</b><span>제대로 읽고 이해하며 핵심을 파악하는 능력을 기릅니다.</span></div>
+      <div><i>5</i><b>자기주도학습</b><span>루틴 학습을 통해 스스로 공부하는 습관을 만듭니다.</span></div>
+      <div><i>6</i><b>1:1 개별 맞춤</b><span>아이마다 다른 속도와 수준에 맞춘 1:1 학습을 진행합니다.</span></div>
+    </div>
+    <div class="facts">
+      <div class="fact"><h3>📚 수업 과목</h3><ul><li><b>예비초등</b> 한글 · 수학 · 교구</li><li><b>초등 1–2학년</b> 국어 중점 + 수학</li><li><b>초등 3–4학년</b> 수학 중점 + 독해</li><li><b>독서논술</b> 독서 · 글쓰기</li></ul></div>
+      <div class="fact"><h3>🧒 수업 연령</h3><ul><li>예비초등(6, 7세)부터 초등학생</li><li style="color:#c46c63">초등 3학년 이상은 신입생 입회를 받지 않아요</li></ul></div>
+      <div class="fact"><h3>🗓️ 수업 일정</h3><ul><li><b>정규 수업</b> 월–목 주 4회</li><li><b>독서논술(선택)</b> 금 주 1회</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="course" id="course">
+  <div class="in">
+    <div class="eyebrow">📚 수업 과정</div>
+    <h2>학년별 발달 단계에 맞춘 수업</h2>
+    <p class="lead">국어의 <b>기초 체력</b>과 수학의 <b>논리적 사고력</b>을 기르는 과정을 운영해요.</p>
+    <div class="tabs" role="tablist" aria-label="수업 과정 고르기">
+      <button role="tab" id="t-pre" aria-controls="p-pre" aria-selected="true">예비초등</button>
+      <button role="tab" id="t-12" aria-controls="p-12" aria-selected="false">초등 1–2학년</button>
+      <button role="tab" id="t-34" aria-controls="p-34" aria-selected="false">초등 3–4학년</button>
+      <button role="tab" id="t-read" aria-controls="p-read" aria-selected="false">독서논술 (금)</button>
+    </div>
+
+    <div class="pane" id="p-pre" role="tabpanel" aria-labelledby="t-pre">
+      <p class="lead">학습의 뿌리가 될 기초 학습 역량을 쌓아나가는 과정입니다.<br>
+      <b style="color:var(--coral)">한글</b> 한글 창제 원리인 음가 학습법으로 한글을 배워요 · <b style="color:var(--green)">수학</b> 초등 1학년 교과과정을 기반으로 기초 수 개념, 연산을 익혀요 · <b style="color:var(--blue)">교구</b> 다양한 입체·평면 교구로 논리적·창의적 사고력을 키워요.</p>
+      <div class="road" aria-label="한글·수학 6단계">
+        <div class="st" style="--c:#f0a596"><span class="n">1단계</span><h4>자·모음</h4><p>글자 모양 알기 · 글자 소리 익히기</p><hr><span class="k">수학</span><h4>10까지의 수</h4><p>10까지의 수 세기·쓰기</p></div>
+        <div class="st" style="--c:#f3b6ae"><span class="n">2단계</span><h4>받침 없는 단어</h4><p>자·모음 결합 · 낱글자 익히기 · 받침 없는 단어 읽고 쓰기</p><hr><span class="k">수학</span><h4>모아·빼어세기</h4><p>모아세기/빼어세기 · 더 큰 수</p></div>
+        <div class="st" style="--c:#e2bb5c"><span class="n">3단계</span><h4>받침 글자</h4><p>받침 소리 익히기 · 받침 있는 단어 읽고 쓰기</p><hr><span class="k">수학</span><h4>뛰어세기</h4><p>1, 2, 3 뛴 수</p></div>
+        <div class="st" style="--c:#6dbb93"><span class="n">4단계</span><h4>이중모음</h4><p>복잡한 이중모음 · 문장 읽기 · 한 문장 쓰기</p><hr><span class="k">수학</span><h4>20까지의 수</h4><p>20까지의 수 · 20 안의 1, 2, 3 뛴 수</p></div>
+        <div class="st" style="--c:#93cfae"><span class="n">5단계</span><h4>어려운 받침</h4><p>겹받침 · 한 줄 독해 · 받아쓰기 연습</p><hr><span class="k">수학</span><h4>모으기·가르기</h4><p>10 모으기/가르기 · 10 되는 셈 · 문장제</p></div>
+        <div class="st" style="--c:#8aa6d8"><span class="n">6단계</span><h4>한글 다지기</h4><p>2·3·4어절 문장 · 문장 순서/구조 · 여러 종류 글쓰기</p><hr><span class="k">수학</span><h4>수학 다지기</h4><p>서술형·문장제 · 사고력 수학</p></div>
+      </div>
+      <div class="pg"><h3>📖 한글 수업</h3><div class="grid" data-grp="hangul"></div></div>
+      <div class="pg"><h3>🔢 수학 수업</h3><div class="grid" data-grp="math"></div></div>
+      <div class="pg"><h3>🧩 교구 활동</h3>
+        <p class="pnote">교구 경험 → 논리적 사고력 · 창의적 사고력. 교구 없이도 생각할 수 있어야 합니다. 그렇기 때문에 교구에 대한 경험은 꼭 필요합니다.</p>
+        <div class="kits">
+          <div><b>쌓기나무</b><span>1-1 3단원 덧셈과 뺄셈 · 4단원 비교하기 · 5단원 50까지의 수 · 2-2 6단원 규칙찾기 · 6-2 1단원 쌓기나무</span></div>
+          <div><b>소마큐브</b><span>2-1 2단원 여러가지 도형 · 5-2 2단원 합동과 대칭 · 6-2 1단원 쌓기나무</span></div>
+          <div><b>칠교</b><span>2-1 2단원 여러가지 도형</span></div>
+          <div><b>패턴블록</b><span>1-2 5단원 시계보기와 규칙찾기 · 2-1 5단원 분류하기 · 2-2 6단원 규칙찾기 · 3-2 4단원 분수 · 4-2 3단원 다각형 · 5-1 5단원 다각형의 넓이</span></div>
+          <div><b>속성블록</b><span>삼각형, 사각형, 원의 모양을 인식하고 특징을 이해하며 도형 분류 능력을 기르고, 서로 다른 속성을 비교하며 문제 해결력을 길러요</span></div>
+        </div>
+        <div class="grid" data-grp="tool"></div></div>
+      <div class="pg"><h3>📚 예비초등 수업 교재</h3><div class="grid books" data-grp="books"></div></div>
+      <p class="gtip">사진을 누르면 크게 볼 수 있어요</p>
+    </div>
+
+    <div class="pane" id="p-12" role="tabpanel" aria-labelledby="t-12" hidden>
+      <p class="lead"><b>기초 학습 습관 형성 단계</b> — 저학년 시기에는 교과 내용의 완벽한 이해와 함께 올바른 공부 습관을 잡는 데 집중합니다.</p>
+      <span class="subj" style="--c:#e8928a">국어</span>
+      <div class="cards">
+        <div class="cd" style="--c:#e8928a"><b>교과 국어</b><span>자체 교재를 활용해 교과서 내용을 깊이 있게 학습합니다.</span></div>
+        <div class="cd" style="--c:#e8928a"><b>독해</b><span>교과 연계 지문을 통해 글의 내용을 파악하고 구조화하는 연습을 합니다.</span></div>
+        <div class="cd" style="--c:#e8928a"><b>국어 보충</b><span>받아쓰기(맞춤법), 어휘 다지기, 생각 글쓰기를 통해 기초 문해력을 완성합니다.</span></div>
+      </div>
+      <span class="subj" style="--c:#6dbb93">수학</span>
+      <div class="cards">
+        <div class="cd" style="--c:#6dbb93"><b>교과 수학</b><span>기본 개념부터 유형, 심화까지 개인별 능력에 맞춘 맞춤 학습을 진행합니다.</span></div>
+        <div class="cd" style="--c:#6dbb93"><b>연산</b><span>개별 수준 및 교과 진도에 맞춘 정확한 연산 훈련을 합니다.</span></div>
+        <div class="cd" style="--c:#6dbb93"><b>수학 보충</b><span>교구와 워크북을 활용한 도형 학습, 서술형/문장제 문제 해결, 단원 평가를 실시합니다.</span></div>
+      </div>
+      <div class="routine"><h3>🕒 일일 학습 루틴</h3><div class="flow"><span>리하비 플래너 작성</span><i>➜</i><span>교과 국어 · 독해 · 국어 활동</span><span>교과 수학 · 연산 · 수학 활동</span><i>➜</i><span>학습 체크리스트 점검</span></div><p style="font-size:13px;color:var(--mute);margin:10px 0 0">플래너 작성과 체크리스트 점검은 신규 수업 적응 후 시작해요.</p></div>
+      <div class="pg"><h3>✏️ 저학년 국어 활동지</h3><div class="grid" data-grp="wsheet"></div></div>
+      <div class="pg"><h3>📒 글쓰기노트</h3><div class="grid" data-grp="wnote"></div></div>
+      <p class="gtip">사진을 누르면 크게 볼 수 있어요</p>
+    </div>
+
+    <div class="pane" id="p-34" role="tabpanel" aria-labelledby="t-34" hidden>
+      <p class="lead"><b>심화 및 자기주도 학습 단계</b> — 학습량이 늘어나는 시기인 만큼, 개념을 스스로 확실히 다지고 문제 해결 능력을 키웁니다.</p>
+      <span class="subj" style="--c:#e8928a">수학</span>
+      <div class="cards">
+        <div class="cd" style="--c:#e8928a"><b>교과 수학</b><span>개인별 맞춤 학습을 통해 심화 과정까지 탄탄하게 마스터합니다.</span></div>
+        <div class="cd" style="--c:#e8928a"><b>연산</b><span>매일 5분 훈련으로 연산의 정확도와 속도를 동시에 높입니다.</span></div>
+        <div class="cd" style="--c:#e8928a"><b>개·복·지 시스템</b><span>'개념 복습 학습지'로 핵심 개념을 스스로 정리하고 복습해요. 개념노트 · 오답노트 · 단원평가.</span></div>
+      </div>
+      <span class="subj" style="--c:#7e9ccc">국어 &amp; 독해</span>
+      <div class="cards" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div class="cd" style="--c:#7e9ccc"><b>교과 국어</b><span>자체 교재로 깊이 있는 교과 학습을 이어갑니다.</span></div>
+        <div class="cd" style="--c:#6dbb93"><b>독해</b><span>다양한 장르의 글을 읽고 내용을 파악하며 논리적인 구조화 연습을 심화합니다.</span></div>
+      </div>
+      <div class="routine"><h3>🕒 일일 학습 루틴</h3><div class="flow"><span>리하비 플래너 작성</span><i>➜</i><span>개·복·지 · 교과 수학</span><span>교과 국어 · 독해</span><i>➜</i><span>학습 체크리스트 점검</span><i>➜</i><span>사회 · 과학 · 한자</span></div></div>
+    </div>
+
+    <div class="pane" id="p-read" role="tabpanel" aria-labelledby="t-read" hidden>
+      <p class="lead"><b>독서논술 (금요일 · 선택)</b> — 바르게 읽고 이해하며 제대로 된 책 읽기를 배워나갑니다. 어떻게 글을 써야 하는지 배우고, 좋은 글을 쓰는 훈련을 반복하며 글쓰기가 쉬워집니다.</p>
+      <div class="three">
+        <div class="box" style="--c:#f3b6ae"><h3>📖 책읽기</h3><ol><li>독서 성향 검사 / 독서 지수 검사 실시</li><li>개별 큐레이션 시스템 (AI가 개인의 수준과 성향에 맞는 책 추천)</li><li>교과 연계부터 확장 도서까지 체계적인 책읽기</li><li>독서 후 워크북 — 다양한 표현을 경험하며 완성된 지식을 만들어요</li></ol></div>
+        <div class="box" style="--c:#9cc6e6"><h3>✏️ 글쓰기</h3><ol><li>오늘의 단어 배우기 (어휘학습)</li><li>문장 꾸미기</li><li>패러디하기</li><li>어휘 골라서 글 짓기</li><li>이어질 문장 맞추기</li><li>개요에 맞는 글짓기</li></ol></div>
+        <div class="box" style="--c:#e2bb5c"><h3>📺 디지털 리터러시</h3><p style="font:18px 'Jua',sans-serif;color:var(--navy);margin-bottom:6px">읽고 싶고, 쓰고 싶도록!</p><p style="font-size:14.5px;margin:0">학습 동기를 부여해주는 영상, 다양한 배경 지식을 쌓을 수 있는 영상, 사회적으로 이슈가 되는 사안 — 생각해 볼 거리를 제공하는 영상을 통해 왜 책을 읽어야 하는지, 왜 공부를 해야 하는지 아이들의 눈높이에 맞추어 방향성을 제시하며 학습 동기를 부여합니다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="time" id="time">
+  <div class="in">
+    <div class="eyebrow">⏰ 2026 수업 시간표</div>
+    <h2>한 타임 1시간, 정각 또는 30분에 시작해요</h2>
+    <div class="tt">
+      <div class="col a"><h3 style="color:#e8928a">A Time<small>정각 시작</small></h3>
+        <div class="slot"><span class="tag">1A</span><b>2:00 – 3:00</b><span>2:10까지 등원 시 수업 가능</span></div>
+        <div class="slot"><span class="tag">2A</span><b>3:00 – 4:00</b><span>3:10까지 등원 시 수업 가능</span></div>
+        <div class="slot"><span class="tag">3A</span><b>4:00 – 5:00</b><span>4:10까지 등원 시 수업 가능</span></div>
+        <div class="slot"><span class="tag">4A</span><b>5:00 – 6:00</b><span>5:10까지 등원 시 수업 가능</span></div>
+        <div class="slot"><span class="tag">5A</span><b>6:00 – 7:00</b><span class="only">초등 4–6학년만 수업 가능</span></div>
+      </div>
+      <div class="col b"><h3 style="color:#7f9fd3">B Time<small>30분 시작</small></h3>
+        <div class="slot"><span class="tag">1B</span><b>2:30 – 3:30</b><span>2:40까지 등원 시 수업 가능</span></div>
+        <div class="slot"><span class="tag">2B</span><b>3:30 – 4:30</b><span>3:40까지 등원 시 수업 가능</span></div>
+        <div class="slot"><span class="tag">3B</span><b>4:30 – 5:30</b><span>4:40까지 등원 시 수업 가능</span></div>
+        <div class="slot"><span class="tag">4B</span><b>5:30 – 6:30</b><span>5:40까지 등원 시 수업 가능</span></div>
+      </div>
+    </div>
+    <div class="tnote">출결 변동 시, 반드시 사전에 연락 부탁 드립니다.<br>정해진 수업시간보다 이른 등원 시, 대기 후 수업 시작 합니다.</div>
+  </div>
+</section>
+
+<section class="apply" id="apply">
+  <div class="in">
+    <div class="eyebrow">✨ 상담 및 대기 등록 신청</div>
+    <h2>“이런 방식이라면 우리 아이에게 맞겠다” 싶으셨다면</h2>
+    <p>희망하시는 상황에 맞게 아래 신청서를 작성해주시면, 확인 후 순차적으로 연락 드리겠습니다 😊</p>
+    <div class="ag">
+      <a class="ac" href="https://naver.me/FMT6nc3n" target="_blank" rel="noopener"><b>💛 상담 초기 정보 등록</b><span>유선상으로 방문 상담 문의 남기신 경우</span><em>신청서 작성하기 ↗</em></a>
+      <a class="ac" href="https://naver.me/GXAj723X" target="_blank" rel="noopener"><b>✏️ 수업 대기 신청</b><span>상담 전이지만 우선 수업 대기를 희망하시는 경우</span><em>대기 신청하기 ↗</em></a>
+    </div>
+    <div class="contact"><span><b>전화</b><a href="tel:01022289510">010-2228-9510</a></span><span><b>카카오톡</b>‘리틀하비투스’ 검색</span></div>
+  </div>
+</section>
+
+<footer><b>항상 바른 지도 하겠습니다 💝</b>매일의 꾸준함이 쌓여 네 꿈이 되기를 · LITTLE HABITUS</footer>
+<dialog id="dlg" aria-label="사진 크게 보기"><img id="dimg" alt=""><div class="dbar"><button type="button" id="dprev" aria-label="이전 사진">‹</button><button type="button" id="dclose">닫기</button><button type="button" id="dnext" aria-label="다음 사진">›</button></div></dialog>
+
+<script>
+{
+const G={"books": {"cap": "예비초등 수업 교재", "f": [["books-1.jpg", 659, 469], ["books-2.jpg", 550, 269], ["books-3.jpg", 404, 494], ["books-4.jpg", 274, 380], ["books-5.jpg", 754, 259]]}, "hangul": {"cap": "예비초등 한글 수업", "f": [["hangul-1.jpg", 310, 415], ["hangul-2.jpg", 310, 415], ["hangul-3.jpg", 310, 415], ["hangul-4.jpg", 311, 416], ["hangul-5.jpg", 308, 412], ["hangul-6.jpg", 402, 300], ["hangul-7.jpg", 402, 300], ["hangul-8.jpg", 402, 300]]}, "math": {"cap": "예비초등 수학 수업", "f": [["math-1.jpg", 238, 319], ["math-2.jpg", 238, 320], ["math-3.jpg", 237, 319], ["math-4.jpg", 238, 319], ["math-5.jpg", 238, 318], ["math-6.jpg", 319, 237], ["math-7.jpg", 237, 317], ["math-8.jpg", 238, 319], ["math-9.jpg", 238, 319], ["math-10.jpg", 238, 318], ["math-11.jpg", 237, 319], ["math-12.jpg", 266, 319]]}, "tool": {"cap": "예비초등 교구 수업", "f": [["tool-1.jpg", 281, 376], ["tool-2.jpg", 287, 377], ["tool-3.jpg", 282, 377], ["tool-4.jpg", 281, 376], ["tool-5.jpg", 281, 377], ["tool-6.jpg", 281, 377], ["tool-7.jpg", 280, 377], ["tool-8.jpg", 377, 177], ["tool-9.jpg", 287, 184], ["tool-10.jpg", 376, 172], ["tool-11.jpg", 286, 177]]}, "wnote": {"cap": "글쓰기노트", "f": [["wnote-1.jpg", 328, 439], ["wnote-2.jpg", 328, 439], ["wnote-3.jpg", 327, 438], ["wnote-4.jpg", 328, 439], ["wnote-5.jpg", 328, 438], ["wnote-6.jpg", 328, 438], ["wnote-7.jpg", 327, 439], ["wnote-8.jpg", 439, 328], ["wnote-9.jpg", 438, 328]]}, "wsheet": {"cap": "저학년 국어 활동지", "f": [["wsheet-1.jpg", 237, 317], ["wsheet-2.jpg", 237, 317], ["wsheet-3.jpg", 237, 317], ["wsheet-4.jpg", 237, 317], ["wsheet-5.jpg", 238, 317], ["wsheet-6.jpg", 238, 317], ["wsheet-7.jpg", 237, 317], ["wsheet-8.jpg", 237, 317], ["wsheet-9.jpg", 237, 317], ["wsheet-10.jpg", 238, 318], ["wsheet-11.jpg", 238, 317], ["wsheet-12.jpg", 238, 317], ["wsheet-13.jpg", 238, 317], ["wsheet-14.jpg", 237, 318], ["wsheet-15.jpg", 237, 317], ["wsheet-16.jpg", 237, 317], ["wsheet-17.jpg", 238, 318]]}};
+const $=id=>document.getElementById(id);
+document.querySelectorAll('[data-grp]').forEach(el=>{const g=G[el.dataset.grp];
+  el.innerHTML=g.f.map(([n,w,h],i)=>`<button type="button" data-g="${el.dataset.grp}" data-i="${i}" aria-label="${g.cap} 사진 ${i+1} 크게 보기"><img src="img/p/${n}" alt="${g.cap} 사진 ${i+1}" loading="lazy" width="${w}" height="${h}"></button>`).join('')});
+let cur={g:'hangul',i:0};
+const show=()=>{const g=G[cur.g];$('dimg').src='img/p/'+g.f[cur.i][0];$('dimg').alt=g.cap+' 사진 '+(cur.i+1)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;cur={g:b.dataset.g,i:+b.dataset.i};show();$('dlg').showModal()});
+$('dclose').onclick=()=>$('dlg').close();
+$('dprev').onclick=()=>{const n=G[cur.g].f.length;cur.i=(cur.i-1+n)%n;show()};
+$('dnext').onclick=()=>{const n=G[cur.g].f.length;cur.i=(cur.i+1)%n;show()};
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+document.addEventListener('keydown',e=>{if(!$('dlg').open)return;if(e.key==='ArrowLeft')$('dprev').click();if(e.key==='ArrowRight')$('dnext').click()});
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function sel(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on})}
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>sel(t));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];sel(n);n.focus()}})});
+sel(tabs[0]);
+}
+</script>
+</body>
+</html>
