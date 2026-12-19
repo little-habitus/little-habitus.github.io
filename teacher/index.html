@@ -109,7 +109,7 @@ form.compose textarea{min-height:110px;resize:vertical}
   <section id="mainView" hidden>
     <div class="apps">
       <a class="app" href="https://little-habitus.github.io/app/#AKfycbzbK_I8577dZRMXfbgHc_N9f4KwUK4GYF7Z_4-XJSZbInVO8gU-cCLxPcjHU-wdAZignw" target="_blank" rel="noopener"><i>⏱️</i><div><b>타이머</b><span>등원·과목·하원</span></div></a>
-      <a class="app" href="https://little-habitus.github.io/app/#AKfycbwv5ll-mygMnZoKxbYjU4zhWIxguLgFGRAEUcffXXh1AAUTFR8J7sflh7JXSETt6ZAr?t=fprpLaZ4FpiN65oz" target="_blank" rel="noopener"><i>✏️</i><div><b>숙제</b><span>숙제 내기·검사</span></div></a>
+      <a class="app" id="hwLink" href="#" target="_blank" rel="noopener"><i>✏️</i><div><b>숙제</b><span>숙제 내기·검사</span></div></a>
     </div>
     <nav role="tablist">
       <button data-tab="notice" aria-pressed="true">📢 전달사항<span id="bNotice"></span></button>
@@ -169,7 +169,7 @@ $('#loginForm').addEventListener('submit',function(e){
 });
 
 function apply(r){
-  if(!r||!r.ok){if(r&&r.error==='login'){clear();S.token=null;showLogin('다시 로그인해 주세요.');}return false}
+  if(!r||!r.ok){if(r&&r.error==='login'){clear();S.token=null;clearHw();showLogin('다시 로그인해 주세요.');}return false}
   S.me=r.me;S.director=r.director;S.staff=r.staff||[];S.posts=r.posts||[];
   $('#fresh').textContent=new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 기준';
   render();return true;
@@ -183,12 +183,33 @@ function act(req){
   return call(req).then(function(r){S.busy=false;if(r&&!r.ok&&r.error!=='login'){alert(({empty:'내용을 써 주세요.',link:'링크는 https:// 로 시작해야 해요.',perm:'내가 쓴 글만 지울 수 있어요.',img:'사진 파일을 확인해 주세요.'})[r.error]||'저장하지 못했어요. 다시 해 주세요.');return false}return apply(r)})
   .catch(function(){S.busy=false;alert('연결이 안 돼요. 다시 해 주세요.');return false});
 }
+/* 숙제 앱: 로그인한 선생님 본인 열쇠가 든 주소를 서버에서 받아 옴 (페이지에는 열쇠를 두지 않음) */
+function loadHw(){
+  var tok=S.token;
+  return call({a:'hw',token:tok}).then(function(r){
+    if(tok!==S.token||!r||!r.ok||!/^https:\/\/little-habitus\.github\.io\/app\/#/.test(r.url||''))return r&&r.error||'fail';
+    S.hw=r.url;$('#hwLink').href=r.url;return '';
+  }).catch(function(){return 'fail'});
+}
+function clearHw(){S.hw='';$('#hwLink').href='#'}
+$('#hwLink').addEventListener('click',function(e){
+  if(S.hw)return;
+  e.preventDefault();
+  var w=window.open('about:blank','_blank');
+  loadHw().then(function(err){
+    if(!err){if(w){w.opener=null;w.location.href=S.hw}else location.href=S.hw;return}
+    if(w)w.close();
+    if(err==='login'){clear();S.token=null;clearHw();showLogin('다시 로그인해 주세요.');return}
+    alert(err==='nokey'?'숙제 앱에 등록되지 않은 이름이에요. 원장님께 말씀해 주세요.':'숙제 앱을 열지 못했어요. 다시 눌러 주세요.');
+  });
+});
 function start(){
+  clearHw();loadHw();
   $('#loginView').hidden=true;$('#mainView').hidden=false;
   $('#list').innerHTML='<div class="empty">불러오는 중이에요…</div>';
   refresh().then(function(){
     $('#me').innerHTML=esc(S.me)+(S.director?'':' 선생님')+'<br><button id="out">로그아웃</button>';
-    $('#out').onclick=function(){call({a:'logout',token:S.token});clear();S.token=null;showLogin('')};
+    $('#out').onclick=function(){call({a:'logout',token:S.token});clear();S.token=null;clearHw();showLogin('')};
   });
 }
 
