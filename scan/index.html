@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>학습 카드 찍기</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;min-height:100vh;background:#f8f8f6;color:#272727;font-family:system-ui,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;text-align:center}
+.wrap{width:min(520px,100%);margin:auto;padding:22px 16px 40px;box-sizing:border-box}
+.b{font-size:12px;letter-spacing:3px;color:#8a7a4a;font-weight:800;margin-top:10px}
+h1{font-size:25px;margin:8px 0 4px}
+.sub{color:#777;font-size:15px;margin-bottom:16px}
+.cam{position:relative;width:100%;aspect-ratio:1;border-radius:24px;overflow:hidden;background:#222;box-shadow:0 8px 24px #0002}
+video{width:100%;height:100%;object-fit:cover;display:block}
+.frame{position:absolute;inset:16%;border:4px solid #ffd95a;border-radius:20px;box-shadow:0 0 0 999px #0005}
+.msg{min-height:24px;margin-top:14px;font-weight:700;color:#555}
+.msg.err{color:#d66a63}
+.btn{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:15px;margin-top:12px;font:inherit;font-weight:900;cursor:pointer;text-decoration:none}
+.ghost{background:#fff;border:1px solid #e8e8e8;color:#272727}
+.primary{background:#8aa65f;color:#fff}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="b">LITTLE HABITUS</div>
+  <h1>📷 학습 카드 찍기</h1>
+  <div class="sub">노란 네모 안에 카드 QR을 비춰 주세요.</div>
+  <div class="cam"><video id="v" playsinline muted></video><div class="frame"></div></div>
+  <div id="msg" class="msg">카메라를 켜는 중이에요…</div>
+  <button id="retry" class="btn primary hidden" onclick="start()">카메라 다시 켜기</button>
+  <a id="back" class="btn ghost" href="#">PIN으로 들어가기</a>
+</div>
+<canvas id="c" class="hidden"></canvas>
+<script>
+(function(){
+  // 돌아갈 곳: 칭찬포인트 웹앱 주소만 허용 (다른 주소로는 보내지 않음)
+  var q=new URLSearchParams(location.search);
+  var to=q.get('to')||'';
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/(exec|dev)$/.test(to)) to='';
+  var back=document.getElementById('back');
+  if(to){back.href=to+'?view=student';} else {back.classList.add('hidden');}
+
+  var v=document.getElementById('v'),c=document.getElementById('c'),ctx=c.getContext('2d',{willReadFrequently:true});
+  var msg=document.getElementById('msg'),retry=document.getElementById('retry');
+  var stream=null,detector=null,done=false,busy=false;
+
+  function say(t,err){msg.textContent=t;msg.className='msg'+(err?' err':'');}
+
+  // 카드 글자 → 확인키 또는 STU_ (기존 카드 주소: https://little-habitus.github.io/p#확인키)
+  function keyOf(t){
+    t=String(t||'').trim();
+    var m=t.match(/^https:\/\/little-habitus\.github\.io\/p\/?(?:index\.html)?#([A-Za-z0-9]{8,32})$/);
+    if(m)return m[1];
+    m=t.match(/[?&#](?:k|key|p)=([A-Za-z0-9]{8,32})(?:&|$)/);
+    if(m)return m[1];
+    m=t.match(/^STU_[0-9a-fA-F]{6,32}$/);
+    if(m)return m[0];
+    m=t.match(/^[A-Za-z0-9]{8,32}$/);
+    return m?m[0]:'';
+  }
+
+  function found(text){
+    var k=keyOf(text);
+    if(!k){say('리틀하비투스 학습 카드가 아니에요. 다시 비춰 주세요.',true);return;}
+    done=true;
+    if(navigator.vibrate)navigator.vibrate(80);
+    say('✓ 카드를 찾았어요!');
+    stop();
+    var dest=to?(to+'?view=student#k='+k):('https://little-habitus.github.io/p#'+k);
+    location.replace(dest);
+  }
+
+  function stop(){if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}}
+
+  function tick(){
+    if(done)return;
+    if(v.readyState>=2&&!busy){
+      busy=true;
+      if(detector){
+        detector.detect(v).then(function(r){busy=false;if(r&&r.length)found(r[0].rawValue);}).catch(function(){busy=false;});
+      }else if(window.jsQR){
+        var w=v.videoWidth,h=v.videoHeight,s=Math.min(1,640/Math.max(w,h));
+        c.width=Math.round(w*s);c.height=Math.round(h*s);
+        ctx.drawImage(v,0,0,c.width,c.height);
+        var img=ctx.getImageData(0,0,c.width,c.height);
+        var r=jsQR(img.data,img.width,img.height,{inversionAttempts:'dontInvert'});
+        busy=false;
+        if(r&&r.data)found(r.data);
+      }else busy=false;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function loadJsQR(){
+    return new Promise(function(ok,no){
+      var s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+      s.onload=ok;s.onerror=no;document.head.appendChild(s);
+    });
+  }
+
+  window.start=function(){
+    retry.classList.add('hidden');done=false;
+    say('카메라를 켜는 중이에요…');
+    var ready=Promise.resolve();
+    if('BarcodeDetector' in window){
+      ready=BarcodeDetector.getSupportedFormats().then(function(f){
+        if(f.indexOf('qr_code')>=0)detector=new BarcodeDetector({formats:['qr_code']});
+        else return loadJsQR();
+      }).catch(function(){return loadJsQR();});
+    }else ready=loadJsQR();
+    ready.then(function(){
+      return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    }).then(function(s){
+      stream=s;v.srcObject=s;return v.play();
+    }).then(function(){
+      say('카드를 비춰 주세요.');requestAnimationFrame(tick);
+    }).catch(function(e){
+      var n=e&&e.name;
+      say(n==='NotAllowedError'?'카메라 사용을 허용해 주세요.':n==='NotFoundError'?'카메라를 찾을 수 없어요.':'카메라를 켤 수 없어요.',true);
+      retry.classList.remove('hidden');
+    });
+  };
+  window.addEventListener('pagehide',stop);
+  start();
+})();
+</script>
+</body>
+</html>
