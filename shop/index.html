@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>리하비 칭찬상점</title>
+<meta name="claude:search" content="학원 칭찬 포인트로 바꿀 수 있는 선물을 구경하는 쇼핑몰 모양의 상점 페이지입니다. 말랑이와 딸깍이 키링 상품을 사진 카드로 보고, 찜하거나 목표 상품을 정할 수 있어요. 파스텔 톤의 태블릿용 포인트몰 화면이며 실제 구매 기능은 없습니다.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2e2a33;--sub:#7a7480;--line:#efe9e2;--bg:#fffaf3;--card:#fff;--rose:#ff8a8a;--roseb:#fff0ef;--mint:#5fbf98;--mintb:#e9f8f1;--butter:#ffcf5a;--butterb:#fff6dc;--sky:#7fa8e6;--skyb:#edf3fd;--lav:#a98be0;--lavb:#f4effc}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Gowun Dodum',system-ui,'Apple SD Gothic Neo',sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.app{max-width:1100px;margin:0 auto;padding:0 18px 110px}
+header{position:sticky;top:0;z-index:20;background:rgba(255,250,243,.92);backdrop-filter:blur(8px);margin:0 -18px;padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px}
+.logo{font-family:Jua,sans-serif;font-size:26px;display:flex;align-items:center;gap:8px}
+.logo b{background:var(--butter);border-radius:12px;padding:2px 9px;font-weight:400}
+.top .sp{flex:1}
+.mypt{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px}
+.mypt strong{font-family:Jua,sans-serif;font-size:18px;color:#e0782f;font-weight:400}
+.search{margin-top:12px;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #ffe2b8;border-radius:16px;padding:10px 14px}
+.search input{border:0;outline:0;font:inherit;font-size:16px;flex:1;background:none}
+.banner{margin-top:16px;border-radius:24px;padding:22px 24px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;background:linear-gradient(120deg,#ffe7a8,#ffc9c2 60%,#f5c8ef);overflow:hidden;position:relative}
+.banner h2{font-family:Jua,sans-serif;font-weight:400;font-size:28px;margin:0 0 6px}
+.banner p{margin:0;font-size:16px;color:#5c4a52}
+.banner .day{display:inline-block;margin-top:12px;background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;font-size:15px}
+.banner .gift{font-size:84px;line-height:1;filter:drop-shadow(0 6px 10px #0002)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.q{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 8px;text-align:center;font-size:14px}
+.q .i{font-size:30px;display:block;margin-bottom:4px}
+.q.on{border-color:transparent;box-shadow:0 0 0 2.5px var(--rose) inset;background:var(--roseb)}
+.sec{display:flex;align-items:end;justify-content:space-between;margin:26px 2px 12px}
+.sec h3{font-family:Jua,sans-serif;font-weight:400;font-size:22px;margin:0}
+.sort{display:flex;gap:6px}
+.sort button{padding:7px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:14px;color:var(--sub)}
+.sort button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+.p{background:var(--card);border-radius:20px;overflow:hidden;border:1px solid var(--line);text-align:left;display:flex;flex-direction:column;transition:transform .15s}
+.p:active{transform:scale(.97)}
+.ph{position:relative;aspect-ratio:1;background:#f5efe7}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.heart{position:absolute;right:8px;top:8px;width:38px;height:38px;border-radius:50%;background:#fffd;display:grid;place-items:center;font-size:19px;box-shadow:0 2px 6px #0001}
+.tag{position:absolute;left:8px;top:8px;background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.tag.big{background:var(--rose);color:#fff}
+.goalmark{position:absolute;left:8px;bottom:8px;background:var(--mint);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.pb{padding:11px 13px 14px}
+.pn{font-size:16px;font-weight:700;line-height:1.35;min-height:2.7em}
+.pp{margin-top:6px;font-family:Jua,sans-serif;font-size:21px;color:#e0782f}
+.pp small{font-size:14px;margin-left:1px}
+.soon{grid-column:1/-1;background:var(--skyb);border:2px dashed #b9cdf0;border-radius:22px;padding:30px 20px;text-align:center}
+.soon .i{font-size:48px}
+.soon h4{font-family:Jua,sans-serif;font-weight:400;font-size:22px;margin:8px 0 4px}
+.soon p{margin:0;color:var(--sub)}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
+.gc{background:#fff;border-radius:16px;padding:16px 10px;border:1px solid #dbe6f8}
+.gc .i{font-size:34px}
+.gc b{display:block;margin-top:6px}
+.gc span{font-size:13px;color:var(--sub)}
+.empty{grid-column:1/-1;text-align:center;color:var(--sub);padding:40px 0}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+nav .in{display:flex;max-width:520px;width:100%}
+nav button{flex:1;padding:6px 0;font-size:13px;color:var(--sub);position:relative}
+nav button .i{font-size:24px;display:block}
+nav button.on{color:var(--ink);font-weight:700}
+nav .badge{position:absolute;top:0;left:56%;background:var(--rose);color:#fff;border-radius:999px;font-size:11px;padding:1px 6px}
+.sheet{position:fixed;inset:0;z-index:50;display:none}
+.sheet.show{display:block}
+.dim{position:absolute;inset:0;background:#0006;animation:fade .2s}
+.box{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(640px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:28px 28px 0 0;animation:up .25s ease}
+@media(min-width:760px){.box{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:28px}}
+.box img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.bx{padding:18px 22px 24px}
+.bx h4{font-size:22px;margin:0;line-height:1.35}
+.bx .pr{font-family:Jua,sans-serif;font-size:30px;color:#e0782f;margin-top:6px}
+.bx .memo{white-space:pre-line;color:#5b5560;line-height:1.65;margin-top:12px;background:#faf7f2;border-radius:14px;padding:14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.btn{border-radius:16px;padding:15px;font-weight:700;font-size:16px;text-align:center}
+.b1{background:var(--roseb);color:#d45b5b}
+.b2{background:var(--mint);color:#fff}
+.note{margin-top:12px;text-align:center;font-size:14px;color:var(--sub)}
+.x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;background:#fffd;font-size:20px;z-index:2}
+.goalbox{background:var(--mintb);border-radius:24px;padding:22px;display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center}
+.goalbox img{width:120px;height:120px;border-radius:18px;object-fit:cover}
+.goalbox h4{font-family:Jua,sans-serif;font-weight:400;font-size:22px;margin:0 0 4px}
+.bar{height:16px;background:#fff;border-radius:999px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#7fd6b0,#3fae84);border-radius:999px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:15px;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.show{opacity:1}
+@keyframes up{from{transform:translate(-50%,40px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+@media(max-width:600px){.quick{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.banner .gift{font-size:60px}.banner h2{font-size:23px}.goalbox{grid-template-columns:90px 1fr}.goalbox img{width:90px;height:90px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="top">
+      <div class="logo">🌱 리하비 <b>칭찬상점</b></div>
+      <div class="sp"></div>
+      <div class="mypt" id="mypt">⭐ <span>상품 구경 중</span></div>
+    </div>
+    <label class="search">🔍 <input id="q" placeholder="갖고 싶은 선물을 찾아보세요" autocomplete="off"></label>
+  </header>
+
+  <main id="home">
+    <section class="banner">
+      <div>
+        <h2>모은 칭찬 포인트로<br>갖고 싶은 선물을 골라요!</h2>
+        <p>찜해 두고, 목표를 정해서 차곡차곡 모아 보세요.</p>
+        <span class="day" id="pickup">📦 선물은 정해진 날 한꺼번에 받아요</span>
+      </div>
+      <div class="gift">🎁</div>
+    </section>
+
+    <section class="quick" id="cats"></section>
+
+    <div class="sec"><h3 id="secTitle">전체 상품</h3>
+      <div class="sort" id="sort">
+        <button data-s="rec" class="on">추천순</button><button data-s="low">낮은 포인트</button><button data-s="high">높은 포인트</button>
+      </div>
+    </div>
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <main id="wish" hidden>
+    <div class="sec"><h3>♥ 찜한 상품</h3></div>
+    <section class="grid" id="wishGrid"></section>
+  </main>
+
+  <main id="goal" hidden>
+    <div class="sec"><h3>🎯 나의 목표 상품</h3></div>
+    <section id="goalArea"></section>
+  </main>
+</div>
+
+<nav><div class="in">
+  <button class="on" data-t="home"><span class="i">🏠</span>상점</button>
+  <button data-t="wish"><span class="i">♥</span>찜<span class="badge" id="wishN" hidden></span></button>
+  <button data-t="goal"><span class="i">🎯</span>목표</button>
+</div></nav>
+
+<div class="sheet" id="sheet"><div class="dim" onclick="closeSheet()"></div><div class="box" id="box"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 상품 목록 (상품관리 탭 2026-12-23 기준) =====
+const PRODUCTS=[
+ {id:'PRD-3f1e4053',n:'모닝빵 크런치 말랑이',pt:540,c:'soft',img:'img/01.jpg',m:"누를 때마다 들리는 '바삭', '사각'하는 부서지는 소리가 재밌어요"},
+ {id:'PRD-56f9ebd1',n:'대왕 키캡 클리커',pt:575,c:'click',img:'img/02.jpg',m:'큼직해서 더 재밌는 대왕 사이즈 키보드 키캡 !'},
+ {id:'PRD-9a5452b7',n:'색이 변하는 망고 말랑이',pt:390,c:'soft',img:'img/03.jpg',m:'만지면 만질수록 색상이 변하는 크런치 말랑이 !'},
+ {id:'PRD-b33abca2',n:'솜사탕 왁뿌볼',pt:230,c:'soft',img:'img/04.jpg',m:'상큼한 솜사탕 비주얼에 바사삭 촉감까지 ! 꾹 누를 때마다 기분 좋은 중독성을 느낄 수 있는 솜사탕 왁뿌!!'},
+ {id:'PRD-98067d12',n:'말랑이 수리 키트',pt:120,c:'soft',img:'img/05.jpg',m:'찢어진 말랑이, 다시 말랑하게\n버리긴 아까운 말랑이와 슬라임을 다시 사용할 수 있어요'},
+ {id:'PRD-1b0438ea',n:'도넛 왁뿌볼',pt:290,c:'soft',img:'img/06.jpg',m:'누르는 순간 스트레스가 사라지는 마성의 왁뿌볼! 계속 만지고 싶어지는 매력'},
+ {id:'PRD-b45b0d95',n:'아이스크림 왁뿌볼',pt:290,c:'soft',img:'img/07.jpg',m:'아이스크림처럼 달콤하고, 바삭깨는 재미와 말랑한 촉감!'},
+ {id:'PRD-087cb702',n:'세알 왁뿌볼',pt:390,c:'soft',img:'img/08.jpg',m:'바삭! 터지고 말랑하게 남는 재미! 세알왁뿌말랑이'},
+ {id:'PRD-f9058cb8',n:'수박·키위 샤베트 말랑이',pt:340,c:'soft',img:'img/09.jpg',m:'샤베트 같은 질감에 슬랑이의 말랑한 재미를 담았어요\n꾹 누르면 더 재밌고, 손으로 만질수록 기분 좋은 촉감!'},
+ {id:'PRD-fa42eec0',n:'냥이 젤리 왁뿌',pt:250,c:'soft',img:'img/10.jpg',m:'겉은 바삭-속은 말랑!\n누르는 순간 스트레스가 사라지는 마성의 매력의 SNS 인기템 왁뿌놀이\n귀여운 냥젤리 디자인 출시!'},
+ {id:'PRD-1b84e046',n:'당근 토끼 말랑이',pt:150,c:'soft',img:'img/11.jpg',m:'당근을 꾸욱~ 누르면 훅하고 토끼가 등장!'},
+ {id:'PRD-66e2b2e4',n:'바나나 말랑이',pt:1100,c:'soft',img:'img/12.jpg',m:'말랑말랑한 촉감과 귀여운 바나나 디자인을 담은 힐링 아이템^^!'},
+ {id:'PRD-6003fa4f',n:'응가 말랑이',pt:190,c:'soft',img:'img/13.jpg',m:'친구들과 장난을 칠 때, 재미있는 선물을 할 때, 스트레스가 쌓일 때\n사용하기 좋은 말랑말랑 응가 스퀴시에요!'},
+ {id:'PRD-d21ac182',n:'청사과 왁뿌볼',pt:230,c:'soft',img:'img/14.jpg',m:'상큼함 청사과 비주얼에 바사삭 촉감까지!\n꾹 누를 때마다 기분 좋은 중독성을 느낄 수 있는 청사과 왁뿌에요.'},
+ {id:'PRD-2b0a0d8d',n:'박사퍼티',pt:290,c:'soft',img:'img/15.jpg',m:'조물조물 만지고, 쭉쭉 늘리는 재미!\n컬러는 랜덤이에요'},
+ {id:'PRD-b94174f1',n:'피아노 딸깍이 키링',pt:250,c:'click',img:'img/16.jpg',m:'작은 건반을 누를 때마다 툭툭 느껴지는 클릭감!'},
+ {id:'PRD-f748173d',n:'강아지 키캡 딸깍이',pt:390,c:'click',img:'img/17.jpg',m:'귀여운 강아지 디자인의 키캡!'},
+ {id:'PRD-7ed56e5d',n:'블럭 키캡 딸깍이',pt:250,c:'click',img:'img/18.jpg',m:'알록달록 블럭을 쌓아 올린 듯한 귀여운 키캡 키링이에요:)'},
+ {id:'PRD-3ce35b8e',n:'초콜릿 키캡 키링',pt:490,c:'click',img:'img/19.jpg',m:'누를수록 기분 좋아지는 귀여운 포인트 키링\n딸깍딸깍, 손끝으로 즐기는 중독적인 손맛'},
+ {id:'PRD-2c23d0d4',n:'계란 딸깍이 키링',pt:180,c:'click',img:'img/20.jpg',m:'달걀이 이렇게 귀여워도 되나요..?\n한 번 누르면 멈출 수 없는 중독성 100% 달걀 클릭커 등장!'},
+ {id:'PRD-3ecae12f',n:'반짝 LED 키캡 키링',pt:290,c:'click',img:'img/21.jpg',m:'키캡을 톡 누르면 반짝!\nLED 불빛이 켜지는 귀여운 키링'},
+ {id:'PRD-71a01422',n:'MBTI 키캡 키링',pt:180,c:'click',img:'img/22.jpg',m:'MBTI가 어떻게 되세요?\n나를 표현하는 가장 귀여운 방법!\nMBTI키캡을 키링으로 만들어 가방,파우치 등 어디든 달아보세요:)'},
+ {id:'PRD-f6bd5a0b',n:'식빵 키캡 키링',pt:190,c:'click',img:'img/23.jpg',m:'빵 덕후라면 그냥 지나 칠 수 없는\n사랑스러운 베이커리 감성 키캡 키링이에요.'}
+];
+const CATS=[
+ {k:'all',i:'🛍️',t:'전체'},
+ {k:'soft',i:'🍡',t:'말랑이'},
+ {k:'click',i:'⌨️',t:'딸깍이·키링'},
+ {k:'gift',i:'🎟️',t:'기프티콘'}
+];
+// 선물 받는 날 문구 (바꾸고 싶을 때 여기만 고치면 돼요)
+const PICKUP_TEXT='📦 선물은 정해진 날 한꺼번에 받아요';
+
+// ===== 상태 (이 기기에만 저장) =====
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('lh_shop_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('lh_shop_'+k,JSON.stringify(v))}catch(e){}}};
+let wish=new Set(store.get('wish',[])), goal=store.get('goal',null), cat='all', sort='rec', q='';
+const $=s=>document.querySelector(s);
+const fmt=n=>Number(n).toLocaleString('ko-KR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function card(p){
+  const w=wish.has(p.id);
+  return `<button class="p" onclick="openP('${p.id}')">
+    <div class="ph"><img src="${p.img}" alt="" loading="lazy">
+      ${p.pt>=1000?'<span class="tag big">큰 선물</span>':p.pt<=200?'<span class="tag">⭐ 가볍게</span>':''}
+      ${goal===p.id?'<span class="goalmark">🎯 내 목표</span>':''}
+      <span class="heart" onclick="event.stopPropagation();toggleWish('${p.id}')">${w?'❤️':'🤍'}</span></div>
+    <div class="pb"><div class="pn">${esc(p.n)}</div><div class="pp">${fmt(p.pt)}<small>P</small></div></div></button>`;
+}
+function list(){
+  let a=PRODUCTS.filter(p=>(cat==='all'||p.c===cat)&&(!q||p.n.includes(q)||p.m.includes(q)));
+  if(sort==='low')a=[...a].sort((x,y)=>x.pt-y.pt);
+  if(sort==='high')a=[...a].sort((x,y)=>y.pt-x.pt);
+  return a;
+}
+function render(){
+  $('#pickup').textContent=PICKUP_TEXT;
+  $('#cats').innerHTML=CATS.map(c=>`<button class="q ${cat===c.k?'on':''}" onclick="setCat('${c.k}')"><span class="i">${c.i}</span>${c.t}</button>`).join('');
+  $('#secTitle').textContent=(CATS.find(c=>c.k===cat)||{}).t+(cat==='all'?' 상품':'');
+  $('#sort').style.visibility=cat==='gift'?'hidden':'visible';
+  if(cat==='gift'){
+    $('#grid').innerHTML=`<div class="soon"><div class="i">🎟️</div><h4>기프티콘은 곧 열려요!</h4>
+      <p>편의점·카페에서 쓸 수 있는 기프티콘을 준비하고 있어요.</p>
+      <div class="gcards">
+        <div class="gc"><div class="i">🏪</div><b>편의점</b><span>준비 중</span></div>
+        <div class="gc"><div class="i">🧋</div><b>음료·카페</b><span>준비 중</span></div>
+        <div class="gc"><div class="i">🍦</div><b>아이스크림</b><span>준비 중</span></div>
+        <div class="gc"><div class="i">🍰</div><b>간식·디저트</b><span>준비 중</span></div>
+      </div></div>`;
+  }else{
+    const a=list();
+    $('#grid').innerHTML=a.length?a.map(card).join(''):'<div class="empty">찾는 상품이 없어요 🥲</div>';
+  }
+  const ws=PRODUCTS.filter(p=>wish.has(p.id));
+  $('#wishGrid').innerHTML=ws.length?ws.map(card).join(''):'<div class="empty">🤍 를 눌러 갖고 싶은 선물을 찜해 보세요</div>';
+  $('#wishN').hidden=!ws.length; $('#wishN').textContent=ws.length;
+  const g=PRODUCTS.find(p=>p.id===goal);
+  $('#goalArea').innerHTML=g?`<div class="goalbox"><img src="${g.img}" alt="">
+      <div><h4>${esc(g.n)}</h4><div class="pp">${fmt(g.pt)}<small>P</small></div>
+      <p style="margin:8px 0 0;color:#4d7d68">이 선물을 목표로 포인트를 모으고 있어요! 💪</p>
+      <button class="btn b1" style="margin-top:12px;padding:10px 14px" onclick="setGoal(null)">목표 바꾸기</button></div></div>`
+    :'<div class="empty">상품을 누르고 🎯 <b>목표로 정하기</b>를 눌러 보세요</div>';
+}
+function setCat(k){cat=k;render();}
+function toggleWish(id){wish.has(id)?wish.delete(id):wish.add(id);store.set('wish',[...wish]);render();toast(wish.has(id)?'❤️ 찜했어요':'찜을 취소했어요');if($('#sheet').classList.contains('show'))openP(id);}
+function setGoal(id){goal=id;store.set('goal',id);render();toast(id?'🎯 목표 상품으로 정했어요!':'목표를 지웠어요');closeSheet();}
+function openP(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  $('#box').innerHTML=`<button class="x" onclick="closeSheet()">✕</button><img src="${p.img}" alt="">
+   <div class="bx"><h4>${esc(p.n)}</h4><div class="pr">${fmt(p.pt)}P</div>
+   <div class="memo">${esc(p.m)}</div>
+   <div class="acts"><button class="btn b1" onclick="toggleWish('${p.id}')">${wish.has(p.id)?'❤️ 찜 완료':'🤍 찜하기'}</button>
+   <button class="btn b2" onclick="setGoal('${p.id}')">${goal===p.id?'✓ 내 목표':'🎯 목표로 정하기'}</button></div>
+   <div class="note">구경하는 화면이에요. 선물 신청은 선생님께 말해 주세요 😊</div></div>`;
+  $('#sheet').classList.add('show');
+}
+function closeSheet(){$('#sheet').classList.remove('show');}
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),1400);}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['home','wish','goal'].forEach(k=>$('#'+k).hidden=k!==b.dataset.t);window.scrollTo(0,0);});
+document.querySelectorAll('#sort button').forEach(b=>b.onclick=()=>{sort=b.dataset.s;document.querySelectorAll('#sort button').forEach(x=>x.classList.toggle('on',x===b));render();});
+$('#q').oninput=e=>{q=e.target.value.trim();if(q&&cat==='gift')cat='all';render();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
+render();
+</script>
+</body>
+</html>
