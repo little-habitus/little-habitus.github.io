@@ -42,7 +42,8 @@ video{width:100%;height:100%;object-fit:cover;display:block}
   var to=q.get('to')||'';
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/(exec|dev)$/.test(to)) to='';
   var back=document.getElementById('back');
-  if(to){back.href=to+'?view=student';} else {back.classList.add('hidden');}
+  var view=q.get('v')==='shop'?'shop':'student';
+  if(to){back.href=to+'?view='+view;} else {back.classList.add('hidden');}
 
   var v=document.getElementById('v'),c=document.getElementById('c'),ctx=c.getContext('2d',{willReadFrequently:true});
   var msg=document.getElementById('msg'),retry=document.getElementById('retry');
@@ -70,7 +71,7 @@ video{width:100%;height:100%;object-fit:cover;display:block}
     if(navigator.vibrate)navigator.vibrate(80);
     say('✓ 카드를 찾았어요!');
     stop();
-    var dest=to?(to+'?view=student#k='+k):('https://little-habitus.github.io/p#'+k);
+    var dest=to?(to+'?view='+view+'#k='+k):('https://little-habitus.github.io/p#'+k);
     location.replace(dest);
   }
 
